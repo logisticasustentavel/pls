@@ -1,4 +1,4 @@
-# 📘 Manual Completo e Racional de Decisões – Painel de BI e Assistente PLS (ESMPU v04)
+# 📘 Manual Completo e Racional de Decisões – Painel de BI e Assistente PLS (ESMPU v05)
 
 > [!IMPORTANT]
 > **Pesquisa Científica**: *"Ministério Público da União Verde: liderando a transformação da gestão sustentável"*  
@@ -9,13 +9,13 @@
 
 ## 🧭 1. Visão Geral e Arquitetura de Decisões do Projeto
 
-Este manual documenta, seção por seção, o funcionamento do novo **Painel de Business Intelligence e Assistente de Elaboração de Planos de Logística Sustentável (PLS – Versão Consolidada ESMPU v04)**, acompanhado das **capturas de tela reais do sistema** e da **fundamentação metodológica de como cada decisão técnica e científica foi tomada** a partir dos Relatórios de Acompanhamento **10ª, 11ª e 12ª entregas** e do **4º Relatório Trimestral**.
+Este manual documenta, seção por seção, o funcionamento da solução tecnológica aberta **Painel de Business Intelligence e Assistente de Elaboração de Planos de Logística Sustentável (PLS – Versão Consolidada ESMPU v05)**, consolidada para a **14ª Entrega (09/12/2026 – Apresentação da Solução Tecnológica)**, acompanhado das **capturas de tela do sistema** e da **fundamentação metodológica de como cada decisão técnica e científica foi tomada** a partir das **10ª, 11ª, 12ª e 13ª entregas** e do **4º Relatório Trimestral**.
 
 ```mermaid
 flowchart LR
     R10["10ª Entrega (Ago/2026)<br/>Artigo Preliminar + Vácuo<br/>Gravimétrico em Resíduos"] --> D1["Decisão 1: Criar 7 Indicadores<br/>Gravimétricos (kg) e Módulo de<br/>Coleta (sustentabilidade.site)"]
-    R11["11ª Entrega (Set/2026)<br/>Diagnóstico PLS ESMPU vs.<br/>13 Órgãos (10 vs. 386 ações)"] --> D2["Decisão 2: Integrar ESMPU à Base<br/>(257 ações), Aba Diagnóstico<br/>(Gráficos 01–04) e Gap Analysis"]
-    R12["12ª Entrega (Out/2026)<br/>Os 6 Desafios na Elaboração<br/>e Sustentação de PLS"] --> D3["Decisão 3: Metadados de Governança<br/>(Área, Base de Cálculo, Linha de Base)<br/>e Templates PLS Modelo ESMPU"]
+    R11["11ª Entrega (Set/2026)<br/>Diagnóstico PLS ESMPU vs.<br/>13 Órgãos (10 vs. 386 ações)"] --> D2["Decisão 2: Integrar ESMPU à Base<br/>(257 ações), Aba Diagnóstico<br/>e Gap Analysis (17 categorias)"]
+    R12["12ª e 13ª Entregas (Out–Nov/2026)<br/>6 Desafios de PLS +<br/>Painel BI Consolidado (v04)"] --> D3["Decisão 3 (v05 – 14ª Entrega):<br/>Validador de Prontidão, Governança<br/>por Área, Rateio e Modo Apresentação"]
 ```
 
 ### Por que a ferramenta foi desenhada como uma SPA Web Aberta (*Client-Side*)?
@@ -42,7 +42,7 @@ flowchart LR
    * `🎓 ESMPU (Unidade Piloto)`: Isola exclusivamente as **10 ações do PLS 2026–2028 da ESMPU**.
    * `🛡️ MPU (Todos)`: Filtra as **81 iniciativas** das unidades do Ministério Público da União (`ESMPU`, `PGR`, `MPT`, `PR-BA`, `PR-DF`, `PR-RJ`, `PR-SP`, `PRR1`, `PRR2`, `PRR3`, `PRR4` e `PRMs`).
    * `🏢 Outros Órgãos`: Filtra as **176 iniciativas** dos 13 órgãos externos da amostra comparativa (`STF`, `STJ`, `TST`, `STM`, `TCU`, `Senado Federal`, `Câmara dos Deputados`, `TJBA`, `TJRJ`, `MPERJ`, `MPEPE`, `MPEBA` e `MPERS`).
-3. **Barra Lateral Direita (*Personalizar*)**: Permite alternar entre 4 temas visuais (*Areia/Praia*, *Claro*, *Escuro* e *Alto Contraste*), ajustar o **Zoom Global (50% a 150%)** e customizar a cor de cada Eixo Temático com propagação automática em todos os gráficos.
+3. **Barra Lateral Direita (*Personalizar*) e Modo *Apresentação da Solução* (v05)**: Permite alternar entre 4 temas visuais (*Areia/Praia*, *Claro*, *Escuro* e *Alto Contraste*), ajustar o **Zoom Global (50% a 150%)**, customizar a cor de cada Eixo Temático e acionar o botão destacado **`Apresentação da Solução`** (na barra lateral esquerda e na Capa) para abrir a matriz rastreável interativa dos **6 Desafios → Soluções Incorporadas** e o **Guia Rápido de Uso & Transferência Tecnológica** (suportando também links diretos `?view=apresentacao` e `?view=guia`).
 
 #### 🧠 Como as decisões foram tomadas:
 * **Inclusão da ESMPU na base principal (`Iniciativas_Consolidadas_20260309_v03.xlsx`)**: Na versão anterior (`v03`), a planilha possuía 247 registros e ainda não continha a ESMPU. Com a formalização da **ESMPU como Unidade Piloto** (homologada pela Comissão de Sustentabilidade, SEPE e Diretoria-Geral nos Despachos SEI nº `0702710`, `0703463` e `0703781`, de outubro de 2026), decidimos incorporar as 10 ações do item *"7. Plano de Ações e Metas"* do PLS 2026–2028 da Escola diretamente na base e criar o botão dedicado **`ESMPU (Unidade Piloto)`** na capa.
@@ -135,11 +135,11 @@ A aba **`🧭 Desafios & Soluções`** (`screen-desafios`) é a área transversa
    * **Desafio 1.6 – Dispor de ferramentas abertas e capacidades técnicas**:
      * *Dificuldade*: Dependência de licenças pagas de BI e necessidade de treinamento complexo travam a implantação do acompanhamento.
      * *Solução Prática*: Uso de aplicação web aberta (*Zero Licença*), templates pré-configurados (*PLS Modelo ESMPU*) para não começar do zero e kit autônomo de transferência tecnológica (`iniciar_painel.bat`).
-3. **🧮 Simulador Prático: Base de Cálculo & Público Flutuante (Desafio 1.2)**:
-   * Ferramenta interativa onde o gestor digita a **População Fixa** (ex.: 280 servidores/terceirizados), o **Público Flutuante Médio/Mês** (ex.: 340 alunos/participantes), o **Peso Presencial do Flutuante (%)** (ex.: 50%) e a **Área Construída ($m^2$)** (ex.: $12.500\text{ m}^2$), juntamente com os consumos mensais de Energia (`kWh`), Água ($m^3$) e Resíduos (`kg`).
-   * O simulador calcula em tempo real a **População Equivalente Ponderada** ($280 + 340 \times 0{,}50 = 450\text{ pessoas}$), alerta o percentual de distorção que seria cometido caso o público flutuante fosse ignorado (`+60,7%` de erro no *per capita*) e exibe lado a lado os indicadores **por habitante equivalente** e **por metro quadrado ($m^2$)**.
-4. **☑️ Roteiro Prático de Superação (Checklist Interativo de 12 Itens)**:
-   * Lista de autoavaliação com 12 providências práticas ligadas aos Desafios `1.1` a `1.6`. Conforme a comissão marca ou desmarca cada item, o KPI **`Checklist de Maturidade Ativo`** no topo da tela é atualizado instantaneamente.
+3. **🧮 Simuladores Práticos: Público Flutuante (1.2) e Rateio em Prédios Compartilhados (1.1)**:
+   * **Aba 1 – Público Flutuante & Base de Cálculo (Desafio 1.2)**: O gestor digita a **População Fixa** (ex.: 280 servidores/terceirizados), o **Público Flutuante Médio/Mês** (ex.: 340 alunos/participantes), o **Peso Presencial do Flutuante (%)** (ex.: 50%) e a **Área Construída ($m^2$)** (ex.: $12.500\text{ m}^2$), juntamente com os consumos mensais de Energia (`kWh`), Água ($m^3$) e Resíduos (`kg`). O simulador calcula em tempo real a **População Equivalente Ponderada** ($280 + 340 \times 0{,}50 = 450\text{ pessoas}$), alerta o percentual de distorção que seria cometido caso o público flutuante fosse ignorado (`+60,7%` de erro no *per capita*) e exibe lado a lado os indicadores **por habitante equivalente** e **por metro quadrado ($m^2$)**.
+   * **Aba 2 – Calculadora de Rateio para Prédios Compartilhados (Desafio 1.1 – v05)**: Para unidades sem hidrômetro ou medidor individual próprio, calcula o fator proporcional por **Área Ocupada ($m^2$)** ou **População Residente**, determina o consumo de Energia (`kWh/mês`) e Água ($m^3\text{/mês}$) atribuível à unidade, gera a nota metodológica de Linha de Base e permite enviar os valores com 1 clique para o Simulador *Per Capita*.
+4. **☑️ Roteiro Prático de Superação (Checklist Interativo de 12 Itens com Salvamento Automático)**:
+   * Lista de autoavaliação com 12 providências práticas ligadas aos Desafios `1.1` a `1.6`, persistida automaticamente no navegador (`localStorage`). Conforme a comissão marca ou desmarca cada item, o KPI **`Checklist de Maturidade Ativo`** no topo da tela é atualizado instantaneamente.
 
 #### 🧠 Como as decisões foram tomadas:
 * **Equilíbrio entre Rigor Metodológico e Praticidade Operacional ("Sem dificultar demais, mas sem facilitar demais")**:
@@ -207,7 +207,7 @@ A aba **`🧭 Desafios & Soluções`** (`screen-desafios`) é a área transversa
 
 ---
 
-### 🛍️ Seção 8: Assistente "Monte seu PLS" (Fluxo em 3 Etapas e Templates ESMPU)
+### 🛍️ Seção 8: Assistente "Monte seu PLS" (Fluxo em 4 Etapas, Validador de Prontidão & Governança por Área)
 
 ````carousel
 ![Monte seu PLS - Etapa 1: Seleção de Eixos Estratégicos e Barra de Templates](prints_manual/07a_monte_pls_etapa1.png)
@@ -218,23 +218,26 @@ A aba **`🧭 Desafios & Soluções`** (`screen-desafios`) é a área transversa
 ````
 
 #### O que faz esta seção:
-O módulo gamificado **"Monte seu PLS"** guia o gestor na construção estruturada de um Plano de Logística Sustentável em **3 etapas sequenciais**, acompanhadas em tempo real pela barra lateral direita (**Resumo do PLS**):
+O módulo gamificado **"Monte seu PLS"** guia o gestor na construção estruturada de um Plano de Logística Sustentável em **4 etapas sequenciais**, acompanhadas em tempo real pela barra lateral direita (**Resumo do PLS** — agora exibindo também o **Índice de Prontidão contra os 6 Desafios**, a **Cobertura Taxonômica X/17** e o selo de **Salvamento Automático Local**):
 1. **Barra Superior de Sessão e Templates da ESMPU**:
    * `🎓 PLS ESMPU (Base)`: Carrega instantaneamente as **10 ações vigentes do PLS 2026–2028 da ESMPU**, agrupadas nas 6 categorias consolidadas correspondentes, com seus respectivos indicadores e metadados.
    * `✨ PLS Modelo ESMPU (Completo)`: Carrega o **PLS Modelo completo da ESMPU (17 ações consolidadas e 42 vínculos de métricas)**, unindo as ações já existentes no PLS 2026–2028 da Escola às **11 recomendações técnicas da pesquisa** para fechar todas as lacunas de monitoramento, coleta seletiva, logística reversa, águas pluviais, reúso e energia renovável.
-   * `Carregar JSON` / `Salvar JSON`: Permite salvar o trabalho no computador e retomá-lo a qualquer momento.
-   * `Exportar XLSX` / `Gerar Relatório PDF`: Gera o documento formal do PLS pronto para impressão, reunião ou anexação ao SEI.
+   * `Carregar JSON` / `Salvar JSON`: Permite salvar o trabalho no computador e retomá-lo a qualquer momento (complementando o salvamento automático em `localStorage`).
+   * `Exportar XLSX` / `Gerar Relatório PDF`: Gera a planilha Excel em **2 abas** (`Planejamento PLS` + `Governança por Área`) e o documento formal do PLS em PDF já contendo o **Resumo de Prontidão** e a **Matriz de Corresponsabilidade por Área**.
 2. **Etapa 1 – Seleção de Eixos Estratégicos**: Escolha visual dos eixos que comporão o escopo do plano (*Água*, *Energia Elétrica*, *Resíduos*).
-3. **Etapa 2 – Ações & Formas de Trabalho (Com Taxonomia e Metadados de Governança)**:
+3. **Etapa 2 – Ações & Governança (Com Taxonomia em Camada Dupla e Metadados)**:
    * **Dropdown de Taxonomia Padronizada**: O usuário escolhe uma das 17 *Iniciativas Padronizadas (Ações Consolidadas)* do eixo ou seleciona `[Outra Ação / Personalizada...]`.
    * **Forma de Trabalho Operacional (Ação Bruta)**: Campo descritivo onde o órgão detalha como executará a ação localmente.
-   * **5 Novos Campos de Governança (Desafios 1.1, 1.2 e 1.4 do Relatório 12)**:
+   * **5 Campos de Governança (Desafios 1.1, 1.2 e 1.4 do Relatório 12)**:
      1. **Área Responsável**: *Comissão de Sustentabilidade*, *Engenharia e Manutenção*, *Compras e Licitações*, *Contratos e Serviços Gerais*, *Comunicação Social*, *Gestão de Pessoas* ou *TI*.
      2. **Periodicidade de Coleta**: *Mensal*, *Trimestral*, *Semestral*, *Anual* ou *Contínua*.
      3. **Base de Cálculo**: *Total Absoluto*, *Per Capita (Pop. Fixa + Flutuante)*, *Por Área Construída ($m^2$)*, *Gravimétrico Contínuo (kg)* ou *Indicador de Processo / Entrega*.
      4. **Linha de Base (2023–2025)**: Registro do retrato histórico da unidade.
      5. **Meta (2026–2028)**: Alvo quantitativo ou qualitativo do ciclo.
 4. **Etapa 3 – Vinculação de Indicadores**: Exibe, para cada ação cadastrada, cartões clicáveis (`checkboxes`) apenas dos indicadores pertencentes àquele eixo temático, permitindo associar múltiplas métricas de aferição a cada ação.
+5. **Etapa 4 – Validação de Prontidão & Matriz de Corresponsabilidade por Área (v05)**:
+   * **Auditoria Automática contra os 6 Desafios**: Verifica antes da exportação se todas as ações possuem Linha de Base (1.1), Metas e indicadores gravimétricos em Resíduos (1.2), Cobertura das 17 categorias consolidadas (1.3), Distribuição entre áreas executoras (1.4), Periodicidade e indicadores auditáveis (1.5) e Prontidão de transferência aberta (1.6).
+   * **Matriz de Governança e Fichas Setoriais**: Consolida automaticamente as responsabilidades por Área Executora, permite cadastrar o **Ponto Focal / Agente de Sustentabilidade** de cada setor e gera **Fichas Individuais em PDF por Área** com as ações, periodicidades e indicadores que aquele setor deve executar e informar.
 
 #### 🧠 Como as decisões foram tomadas:
 * **Resolução direta do Quadro-Síntese do Relatório 12 (Seção 2, p. 4) e preparação da 15ª Entrega (20/01/2027)**:
@@ -296,4 +299,5 @@ O módulo gamificado **"Monte seu PLS"** guia o gestor na construção estrutura
 | **10ª Entrega** (`REL_ACOMP_v10`) | Ausência total de indicadores gravimétricos contínuos (kg) em Resíduos Sólidos nas unidades do MPU; criação do canal de coleta primária (`sustentabilidade.site`). | Criação dos **7 novos indicadores científicos (IDs 44–50)** com pesagem em `kg` e implementação da **Aba 8 – Monitoramento & Coleta Padronizada** com gráfico empilhado de gravimetria (Cooperativas, Compostagem e Aterro). |
 | **11ª Entrega** (`REL_ACOMP_v11`) | Diagnóstico do PLS 2026–2028 da ESMPU (10 ações) comparado a 13 órgãos (386 ocorrências); identificação de 6 categorias cobertas e 11 lacunas temáticas; Gráficos 01 a 04. | Inclusão das **10 ações da ESMPU** na base (`v03.xlsx` → 257 ações); criação do atalho **`ESMPU (Unidade Piloto)`** na Capa; destaque da ESMPU no Pareto/Heatmap; e criação da **Aba 5 – Diagnóstico ESMPU** com os Gráficos 01–04, Matriz *Gap Analysis* e botão **`+ Suprir Lacuna`**. |
 | **12ª Entrega** (`REL_ACOMP_v12`) | Sistematização dos **6 Desafios na elaboração de PLS** (Linha de base 2023–2025; Bases de cálculo e público flutuante; Padronização taxonômica; Articulação de áreas; Rotina de monitoramento; Ferramentas abertas). | Adição dos 5 campos de governança na Etapa 2 do **Monte seu PLS** (*Área Responsável*, *Periodicidade*, *Base de Cálculo*, *Linha de Base 2023–2025* e *Meta 2026–2028*); higienização das 17 categorias taxonômicas; e painel explicativo dos 6 desafios. |
-| **4º Relatório Trimestral** (`REL_TRIMESTRAL_4`) | Formalização da ESMPU como Unidade Piloto (SEI `0.01.000.1.004154/2024-96`) e cronograma das entregas de `19/11/2026` (BI consolidado), `18/12/2026` (solução ajustada aos desafios) e `20/01/2027` (esboço de PLS modelo da ESMPU). | Criação dos botões **`PLS ESMPU (Base)`** e **`PLS Modelo ESMPU (Completo)`** no assistente *Monte seu PLS*, permitindo carregar e exportar em PDF/XLSX o esboço completo do PLS Modelo da ESMPU em 1 clique. |
+| **4º Relatório Trimestral** (`REL_TRIMESTRAL_4`) | Formalização da ESMPU como Unidade Piloto (SEI `0.01.000.1.004154/2024-96`) e cronograma das entregas de `19/11/2026` (BI consolidado), `18/12/2026` (antecipada para `09/12/2026` – solução ajustada aos desafios) e `20/01/2027` (esboço de PLS modelo da ESMPU). | Criação dos botões **`PLS ESMPU (Base)`** e **`PLS Modelo ESMPU (Completo)`** no assistente *Monte seu PLS*, permitindo carregar e exportar em PDF/XLSX o esboço completo do PLS Modelo da ESMPU em 1 clique. |
+| **14ª Entrega (v05)** (`REL_ACOMP_v14`, `09/12/2026`) | Apresentação da solução tecnológica após a incorporação das soluções para superação dos desafios na elaboração de PLS (antecipada em 9 dias por adequação orçamentária pré-recesso forense). | **Etapa 4 – Validador de Prontidão contra os 6 Desafios + Matriz de Governança por Área** (com Pontos Focais, Fichas Setoriais em PDF e 2ª aba no Excel); **Calculadora de Rateio em Prédios Compartilhados (Desafio 1.1)**; **Persistência automática (`localStorage`)**; **Modo Apresentação da Solução + Guia Rápido embutido**; e **Deck Executivo (`apresentacao_solucao_tecnologica.html`)**. |

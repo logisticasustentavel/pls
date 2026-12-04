@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apresentação da Solução Tecnológica – Painel BI & Assistente PLS (ESMPU v05)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #12263a;
+            --navy-soft: #1e3a56;
+            --emerald: #16a085;
+            --emerald-soft: rgba(22, 160, 133, 0.12);
+            --amber: #d35400;
+            --amber-soft: rgba(230, 126, 34, 0.12);
+            --blue: #2980b9;
+            --purple: #8e44ad;
+            --sand: #f7f5f0;
+            --card: #ffffff;
+            --border: #dfe6ec;
+            --text: #1f2d3d;
+            --muted: #5c6f82;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0d1b2a;
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Toolbar (Hidden in Print) */
+        .deck-toolbar {
+            height: 50px;
+            background: #0b1622;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.84rem;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar-badge {
+            background: var(--emerald);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 3px 9px;
+            border-radius: 12px;
+            letter-spacing: 0.4px;
+        }
+
+        .toolbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tb-btn {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .tb-btn:hover { background: rgba(255,255,255,0.2); }
+        .tb-btn-primary { background: var(--emerald); border-color: var(--emerald); }
+        .tb-btn-primary:hover { background: #138a72; }
+
+        .slide-counter {
+            font-weight: 700;
+            min-width: 58px;
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        /* Stage */
+        .deck-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1260px;
+            aspect-ratio: 16 / 9;
+            max-height: calc(100vh - 90px);
+            background: var(--sand);
+            border-radius: 14px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+            padding: 38px 46px 32px 46px;
+            position: relative;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: slideFade 0.28s ease;
+        }
+
+        @keyframes slideFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cover Slide */
+        .slide-cover {
+            background: linear-gradient(135deg, #0f2438 0%, #153c4b 58%, #166d62 100%);
+            color: #fff;
+        }
+
+        .slide-cover::after {
+            content: '';
+            position: absolute;
+            right: -90px;
+            bottom: -90px;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(22,160,133,0.32), transparent 70%);
+            pointer-events: none;
+        }
+
+        .cover-kicker {
+            display: inline-block;
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .slide-cover h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.65rem;
+            line-height: 1.12;
+            font-weight: 800;
+            max-width: 920px;
+            margin-bottom: 14px;
+        }
+
+        .slide-cover .cover-sub {
+            font-size: 1.15rem;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.88);
+            max-width: 820px;
+            margin-bottom: 26px;
+        }
+
+        .cover-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.82rem;
+        }
+
+        .cover-meta-item strong {
+            display: block;
+            color: #7ee8d2;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        /* Standard Slide Header */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+            flex-shrink: 0;
+        }
+
+        .slide-tag {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--emerald);
+            margin-bottom: 4px;
+        }
+
+        .slide-header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.72rem;
+            color: var(--navy);
+            line-height: 1.18;
+        }
+
+        .slide-num-pill {
+            background: var(--navy);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 14px;
+            white-space: nowrap;
+        }
+
+        /* Slide Body Layouts */
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow: hidden;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 22px;
+            height: 100%;
+            align-items: stretch;
+        }
+
+        .two-col-even {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(18, 38, 58, 0.05);
+        }
+
+        .card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.02rem;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .card p, .card li {
+            font-size: 0.84rem;
+            line-height: 1.48;
+            color: var(--text);
+        }
+
+        .card ul {
+            padding-left: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .kpi-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--emerald);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+
+        .kpi-box .val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1.1;
+        }
+
+        .kpi-box .lbl {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .screenshot-frame {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 8px 24px rgba(18, 38, 58, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .screenshot-frame img {
+            width: 100%;
+            height: auto;
+            max-height: 365px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #eef2f6;
+        }
+
+        .screenshot-caption {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* Tables */
+        table.deck-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: 0.78rem;
+            border: 1px solid var(--border);
+        }
+
+        table.deck-table th {
+            background: var(--navy);
+            color: #fff;
+            text-align: left;
+            padding: 8px 10px;
+            font-weight: 700;
+        }
+
+        table.deck-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: top;
+            line-height: 1.38;
+        }
+
+        table.deck-table tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+        .pill-ok { background: var(--emerald-soft); color: var(--emerald); }
+        .pill-warn { background: var(--amber-soft); color: var(--amber); }
+        .pill-navy { background: rgba(18, 38, 58, 0.1); color: var(--navy); }
+
+        /* Timeline */
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .tl-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--navy-soft);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tl-card.highlight {
+            border-top-color: var(--emerald);
+            background: linear-gradient(180deg, #f0fbf8 0%, #ffffff 100%);
+            box-shadow: 0 6px 18px rgba(22, 160, 133, 0.15);
+        }
+
+        .tl-date { font-size: 0.7rem; font-weight: 800; color: var(--emerald); text-transform: uppercase; }
+        .tl-title { font-size: 0.86rem; font-weight: 800; color: var(--navy); }
+        .tl-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+
+        /* Footer */
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--muted);
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .slide-cover .slide-footer {
+            border-top: none;
+            color: rgba(255,255,255,0.65);
+            padding-top: 8px;
+        }
+
+        /* Print to PDF (16:9 widescreen slides) */
+        @media print {
+            @page { size: 1280px 720px; margin: 0; }
+            body { background: #fff; overflow: visible; height: auto; display: block; }
+            .deck-toolbar { display: none !important; }
+            .deck-stage { display: block; padding: 0; overflow: visible; }
+            .slide {
+                display: flex !important;
+                width: 1280px;
+                height: 720px;
+                max-width: none;
+                max-height: none;
+                border-radius: 0;
+                box-shadow: none;
+                page-break-after: always;
+                break-after: page;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+        <div class="toolbar-left">
+            <span class="toolbar-badge">14ª ENTREGA • 09/12/2026</span>
+            <strong>Apresentação da Solução Tecnológica – Painel BI & Assistente PLS (ESMPU v05)</strong>
+        </div>
+        <div class="toolbar-controls">
+            <button class="tb-btn" onclick="prevSlide()">← Anterior</button>
+            <span class="slide-counter" id="slide-counter">1 / 10</span>
+            <button class="tb-btn" onclick="nextSlide()">Próximo →</button>
+            <a class="tb-btn" href="index.html?view=apresentacao" target="_blank">Abrir Painel ao Vivo ↗</a>
+            <button class="tb-btn tb-btn-primary" onclick="window.print()">Imprimir / Salvar PDF (16:9)</button>
+        </div>
+    </header>
+
+    <main class="deck-stage">
+
+        <!-- SLIDE 1: CAPA -->
+        <section class="slide slide-cover active">
+            <div>
+                <div class="cover-kicker">ESMPU • Programa de Bolsas de Pesquisas Científicas • 14ª Entrega Mensal</div>
+                <h1>Apresentação da Solução Tecnológica:<br>Painel BI & Assistente de Elaboração de PLS (v05)</h1>
+                <p class="cover-sub">
+                    Solução web aberta consolidada após a incorporação dos mecanismos práticos para superação dos <strong>6 desafios na elaboração e sustentação de Planos de Logística Sustentável</strong>, tendo a Escola Superior do Ministério Público da União (ESMPU) como unidade piloto.
+                </p>
+            </div>
+
+            <div class="cover-meta-grid">
+                <div class="cover-meta-item">
+                    <strong>Pesquisa</strong>
+                    Ministério Público da União Verde: liderando a transformação da gestão sustentável
+                </div>
+                <div class="cover-meta-item">
+                    <strong>Equipe Executora</strong>
+                    Riezo Silva Almeida (Líder)<br>
+                    Bárbara Costa Lima (P-M)<br>
+                    Tiago Miranda Magalhães (P-M)<br>
+                    Fernando A. A. da Cunha Jr. (Vol.)
+                </div>
+                <div class="cover-meta-item">
+                    <strong>Referência Institucional</strong>
+                    Processo SEI nº 0.01.000.1.004154/2024-96<br>
+                    Resolução CNMP nº 145/2016
+                </div>
+                <div class="cover-meta-item">
+                    <strong>Entrega & Acesso Público</strong>
+                    Brasília, 09 de dezembro de 2026<br>
+                    logisticasustentavel.github.io/pls/<br>
+                    sustentabilidade.site
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: TRAJETÓRIA DA PESQUISA -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Contextualização & Evolução Científica</div>
+                    <h2>Da Análise Empírica à Solução Tecnológica Ajustada aos Desafios</h2>
+                </div>
+                <span class="slide-num-pill">Slide 2 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="timeline-grid">
+                    <div class="tl-card">
+                        <span class="tl-date">10ª Entrega • Ago/2026</span>
+                        <span class="tl-title">Vácuo Gravimétrico & Coleta</span>
+                        <p class="tl-desc">Identificação da ausência de indicadores gravimétricos (kg) em Resíduos Sólidos no MPU e criação do formulário <em>sustentabilidade.site</em>.</p>
+                    </div>
+                    <div class="tl-card">
+                        <span class="tl-date">11ª Entrega • Set/2026</span>
+                        <span class="tl-title">Diagnóstico Comparativo ESMPU</span>
+                        <p class="tl-desc">Análise das 10 ações do PLS 2026–2028 da ESMPU frente a 13 órgãos (386 ações): 6 categorias cobertas e 11 lacunas temáticas.</p>
+                    </div>
+                    <div class="tl-card">
+                        <span class="tl-date">12ª Entrega • Out/2026</span>
+                        <span class="tl-title">Os 6 Desafios na Elaboração</span>
+                        <p class="tl-desc">Sistematização documental (PLS ESMPU 2016 e 26–28, MPF e MASA/MPT) dos 6 gargalos críticos da formulação à rotina.</p>
+                    </div>
+                    <div class="tl-card">
+                        <span class="tl-date">13ª Entrega • Nov/2026</span>
+                        <span class="tl-title">Painel BI Consolidado (v04)</span>
+                        <p class="tl-desc">Base unificada (257 ações, 50 indicadores), aba <em>Desafios & Soluções</em>, simulador de público flutuante e coleta gravimétrica.</p>
+                    </div>
+                    <div class="tl-card highlight">
+                        <span class="tl-date">14ª Entrega • 09/12/2026</span>
+                        <span class="tl-title">Solução Tecnológica (v05)</span>
+                        <p class="tl-desc">Incorporação plena no fluxo de elaboração: <strong>Etapa 4 (Validador + Governança por Área)</strong>, <strong>Rateio</strong>, <strong>Autosave</strong> e <strong>Modo Apresentação</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="border-left: 5px solid var(--emerald); margin-top: 4px;">
+                    <h3>Tese Central da Solução Tecnológica</h3>
+                    <p>
+                        O diagnóstico da 12ª entrega demonstrou que os principais gargalos do PLS na administração pública concentram-se na <strong>qualidade da estruturação inicial</strong> (linha de base, bases de cálculo, padronização) e na <strong>sustentação ao longo do ciclo</strong> (engajamento de áreas executoras, rotina de monitoramento e independência de licenças pagas). A versão <strong>v05</strong> transforma cada um desses 6 desafios em um <strong>mecanismo operacional verificável dentro do próprio sistema</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Pesquisa "Ministério Público da União Verde" • ESMPU</span>
+                <span>14ª Entrega – Apresentação da Solução Tecnológica (v05)</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: VISÃO GERAL E ARQUITETURA -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Visão Geral da Plataforma (v05)</div>
+                    <h2>Arquitetura Web Aberta (Zero Licença) & Quatro Pilares Integrados</h2>
+                </div>
+                <span class="slide-num-pill">Slide 3 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="kpi-strip">
+                    <div class="kpi-box"><div class="val">257</div><div class="lbl">Iniciativas Consolidadas (14 Instituições)</div></div>
+                    <div class="kpi-box"><div class="val">50</div><div class="lbl">Indicadores Classificados (7 Gravimétricos)</div></div>
+                    <div class="kpi-box"><div class="val">4 Etapas</div><div class="lbl">Assistente Guiado + Auditoria de Prontidão</div></div>
+                    <div class="kpi-box"><div class="val">R$ 0</div><div class="lbl">Custo de Licença (100% Aberto / Client-Side)</div></div>
+                </div>
+
+                <div class="two-col" style="margin-top: 2px;">
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="card">
+                            <h3>1. Inteligência & Benchmarking (Telas 1–4 e 6–7)</h3>
+                            <p>Atalhos instantâneos (<em>ESMPU</em>, <em>MPU</em>, <em>Outros Órgãos</em>), análise por eixos, nuvem de termos, mapa do Brasil, Pareto/Heatmap por unidade e catálogo de 50 indicadores.</p>
+                        </div>
+                        <div class="card">
+                            <h3>2. Desafios, Simuladores & Checklist (Tela 5)</h3>
+                            <p>18 protocolos práticos, <strong>Simulador de Público Flutuante</strong>, <strong>Calculadora de Rateio em Prédios Compartilhados</strong> e Checklist de Maturidade com salvamento local.</p>
+                        </div>
+                        <div class="card">
+                            <h3>3. Elaboração Guiada + Monitoramento (Telas 8–10)</h3>
+                            <p>Assistente <em>Monte seu PLS</em> em 4 etapas com Validador de Prontidão, Matriz de Governança por Área, Fichas Setoriais em PDF, Monitoramento gravimétrico (kg) e exportação SEI.</p>
+                        </div>
+                    </div>
+                    <div class="screenshot-frame">
+                        <img src="prints_manual/01_inicio_capa.png" alt="Capa Executiva do Painel BI PLS ESMPU">
+                        <div class="screenshot-caption">Tela Inicial (Capa Executiva): atalhos de escopo (ESMPU / MPU / Outros), KPIs dinâmicos e acesso à Apresentação da Solução.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Pesquisa "Ministério Público da União Verde" • ESMPU</span>
+                <span>Arquitetura SPA: HTML5 • CSS3 • JavaScript • Chart.js • ECharts • SheetJS</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: MATRIZ RASTREÁVEL 6 DESAFIOS -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Rastreabilidade Científica (Relatório 12 → Versão v05)</div>
+                    <h2>Como Cada um dos 6 Desafios Foi Incorporado na Solução Tecnológica</h2>
+                </div>
+                <span class="slide-num-pill">Slide 4 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <table class="deck-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 19%;">Desafio (Relatório 12)</th>
+                            <th style="width: 27%;">Como se Manifestava na Prática</th>
+                            <th style="width: 39%;">Solução Funcional Incorporada (v05)</th>
+                            <th style="width: 15%;">Onde Demonstrar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1.1 Diagnóstico e Linha de Base</strong></td>
+                            <td>Dados dispersos entre áreas e prédios compartilhados sem medidor próprio.</td>
+                            <td><strong>Calculadora de Rateio (m²/pop.)</strong> + campo auditado de <em>Linha de Base (2023–2025)</em> no PLS + série estruturada de coleta.</td>
+                            <td><span class="pill pill-ok">Desafios + Etapa 2/4</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>1.2 Indicadores, Metas e Público Flutuante</strong></td>
+                            <td>Bases de cálculo divergentes, alunos/eventos distorcendo o <em>per capita</em> e Resíduos sem pesagem (kg).</td>
+                            <td><strong>Simulador de População Equivalente Ponderada</strong>, <strong>7 indicadores gravimétricos (IDs 44–50)</strong> e alerta automático de gravimetria no Validador.</td>
+                            <td><span class="pill pill-ok">Desafios + Indicadores</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>1.3 Padronização de Nomenclaturas</strong></td>
+                            <td>Estruturas próprias na ESMPU, MPF e MPT dificultando comparação e reuso.</td>
+                            <td><strong>Camada Dupla</strong> (17 Ações Consolidadas + Forma de Trabalho local), tabela de equivalência institucional e medidor de cobertura (`X/17`).</td>
+                            <td><span class="pill pill-ok">Monte seu PLS (Et. 2)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>1.4 Articulação e Engajamento das Áreas</strong></td>
+                            <td>Comissão central dependente de Engenharia, Compras, Contratos, Comunicação e TI.</td>
+                            <td><strong>Matriz de Governança por Área (Etapa 4)</strong>, cadastro de <strong>Pontos Focais</strong>, <strong>Fichas Setoriais em PDF</strong> e aba própria no Excel.</td>
+                            <td><span class="pill pill-ok">Monte seu PLS (Et. 4)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>1.5 Transformar Monitoramento em Rotina</strong></td>
+                            <td>Previsto nos planos, mas sem rotina sustentável de coleta e preservação de séries.</td>
+                            <td>Módulo de <strong>Monitoramento Gravimétrico</strong> integrado ao <em>sustentabilidade.site</em>, série 2023–2026 com taxa de desvio de aterro e exportação SEI.</td>
+                            <td><span class="pill pill-ok">Monitoramento</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>1.6 Ferramentas Abertas e Capacitação</strong></td>
+                            <td>Dependência de licenças pagas de BI e barreira técnica de adoção pelas equipes.</td>
+                            <td>Aplicação 100% aberta, <strong>salvamento automático local</strong>, <strong>Modo Apresentação + Guia Rápido</strong>, templates ESMPU e lançador <em>iniciar_painel.bat</em>.</td>
+                            <td><span class="pill pill-ok">Modo Apresentação</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="slide-footer">
+                <span>Fonte: Quadro-Síntese da 12ª Entrega (p. 4) operacionalizado na versão v05</span>
+                <span>100% dos 6 desafios com evidência funcional ativa na ferramenta</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: DESAFIOS 1.1 E 1.2 -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Desafios 1.1 e 1.2 • Formulação com Rigor Metodológico</div>
+                    <h2>Rateio em Prédios Compartilhados, Público Flutuante e Gravimetria</h2>
+                </div>
+                <span class="slide-num-pill">Slide 5 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="two-col">
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="card" style="border-left: 4px solid var(--blue);">
+                            <h3>Novo na v05: Calculadora de Rateio (Desafio 1.1)</h3>
+                            <ul>
+                                <li>Resolve a ausência de hidrômetro ou medidor exclusivo em sedes compartilhadas.</li>
+                                <li>Calcula o <strong>Fator de Rateio (%)</strong> por <em>Área Ocupada (m²)</em> ou <em>População Residente</em>, atribuindo Energia (kWh) e Água (m³) à unidade.</li>
+                                <li>Envia os valores rateados em 1 clique para o Simulador <em>Per Capita</em> e gera a nota metodológica de Linha de Base.</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="border-left: 4px solid var(--amber);">
+                            <h3>População Equivalente & Gravimetria (Desafio 1.2)</h3>
+                            <ul>
+                                <li><strong>Público Flutuante (ESMPU):</strong> pondera servidores fixos + alunos/participantes pelo fator presencial, evitando distorções de até +60% no consumo <em>per capita</em>.</li>
+                                <li><strong>Resíduos Sólidos em kg:</strong> 7 novos indicadores científicos (IDs 44–50) promovendo a transição de indicadores de processo para pesagem gravimétrica contínua.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="screenshot-frame">
+                        <img src="prints_manual/10c_desafios_simulador_checklist.png" alt="Simulador de Base de Cálculo e Checklist de Maturidade">
+                        <div class="screenshot-caption">Simuladores Práticos (Público Flutuante e Prédio Compartilhado) e Checklist Interativo de Maturidade (12 itens com salvamento local).</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Pesquisa "Ministério Público da União Verde" • ESMPU</span>
+                <span>Superação dos Desafios 1.1 e 1.2 antes mesmo de fixar as metas do PLS</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: DESAFIO 1.3 E INTELIGÊNCIA COMPARATIVA -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Desafio 1.3 • Padronização Taxonômica & Benchmarking</div>
+                    <h2>Camada Dupla de Padronização & Comparabilidade Interinstitucional</h2>
+                </div>
+                <span class="slide-num-pill">Slide 6 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="two-col">
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="card" style="border-left: 4px solid var(--emerald);">
+                            <h3>Arquitetura em Camada Dupla</h3>
+                            <ul>
+                                <li><strong>Camada 1 – Taxonomia Consolidada (17 Categorias):</strong> padroniza ações equivalentes entre todos os órgãos nos eixos <em>Energia</em>, <em>Água</em> e <em>Resíduos</em>.</li>
+                                <li><strong>Camada 2 – Forma de Trabalho Local (Ação Bruta):</strong> preserva a autonomia da ESMPU e de cada ramo para descrever sua execução operacional.</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3>Equivalência Estrutural Mapeada no MPU</h3>
+                            <table class="deck-table" style="font-size: 0.74rem; margin-top: 6px;">
+                                <thead><tr><th>Órgão</th><th>Estrutura do Plano</th><th>Horizonte</th></tr></thead>
+                                <tbody>
+                                    <tr><td><strong>ESMPU</strong></td><td>Diretrizes e Objetivos</td><td>3 anos (2026–2028)</td></tr>
+                                    <tr><td><strong>MPF</strong></td><td>Matrizes por Eixo + Rede Agentes</td><td>3 anos (2024–2026)</td></tr>
+                                    <tr><td><strong>MPT</strong></td><td>Eixos e Subeixos (MASA)</td><td>6 anos (2025–2030)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="screenshot-frame">
+                        <img src="prints_manual/04_insights_pareto_heatmap.png" alt="Insights Estratégicos: Pareto e Matriz de Calor por Unidade">
+                        <div class="screenshot-caption">Aba Insights: Análise de Pareto e Matriz de Calor por Unidade/Instituição com destaque visual para a Unidade Piloto (ESMPU).</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Base higienizada: 257 iniciativas (81 MPU, sendo 10 da ESMPU + 176 de 13 órgãos de referência)</span>
+                <span>Desafio 1.3 – Padronizar conceitos e nomenclaturas</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: ASSISTENTE MONTE SEU PLS -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Núcleo da Elaboração de PLS • Assistente Guiado</div>
+                    <h2>"Monte seu PLS" Evoluído para 4 Etapas com Templates ESMPU</h2>
+                </div>
+                <span class="slide-num-pill">Slide 7 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="two-col">
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="card">
+                            <h3>Fluxo Completo de Elaboração</h3>
+                            <ul>
+                                <li><strong>Etapa 1 – Eixos Estratégicos:</strong> recorte temático (Água, Energia Elétrica, Resíduos).</li>
+                                <li><strong>Etapa 2 – Ações & Governança:</strong> Taxonomia + Forma de Trabalho + 5 metadados obrigatórios (<em>Área Responsável, Periodicidade, Base de Cálculo, Linha de Base 2023–2025 e Meta 2026–2028</em>).</li>
+                                <li><strong>Etapa 3 – Vincular Indicadores:</strong> associação direta ao catálogo de 50 indicadores filtrados por eixo.</li>
+                                <li><strong>Etapa 4 (Novo v05) – Validação & Corresponsabilidade:</strong> auditoria contra os 6 desafios e gestão setorial.</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="border-left: 4px solid var(--emerald);">
+                            <h3>Templates Prontos & Persistência Automática</h3>
+                            <p>Carregamento em 1 clique do <strong>PLS ESMPU (Base – 10 ações)</strong> ou do <strong>PLS Modelo ESMPU (Completo – 17 categorias e 42 vínculos)</strong>, com salvamento automático no navegador (<code>localStorage</code>) e backup JSON.</p>
+                        </div>
+                    </div>
+                    <div class="screenshot-frame">
+                        <img src="prints_manual/07b_monte_pls_etapa2_esmpu.png" alt="Assistente Monte seu PLS - Etapa 2 com Metadados de Governança">
+                        <div class="screenshot-caption">Assistente "Monte seu PLS": taxonomia padronizada, metadados de governança e resumo em tempo real com Índice de Prontidão.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Pesquisa "Ministério Público da União Verde" • ESMPU</span>
+                <span>Preparação tecnológica direta para o esboço de PLS Modelo (15ª Entrega)</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: NOVIDADE V05 - ETAPA 4 AUDITORIA E GOVERNANÇA -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Inovação Central da v05 • Desafios 1.1 a 1.6 na Prática</div>
+                    <h2>Etapa 4: Validador de Prontidão & Matriz de Governança por Área</h2>
+                </div>
+                <span class="slide-num-pill">Slide 8 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="two-col-even">
+                    <div class="card" style="border-top: 4px solid var(--emerald); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h3>1. Auditoria Automática de Prontidão (0% a 100%)</h3>
+                            <p style="margin-bottom: 10px;">Antes da exportação do PLS, o sistema audita automaticamente o rascunho em construção contra os 6 desafios diagnosticados:</p>
+                            <ul>
+                                <li><span class="pill pill-ok">1.1</span> Verifica se 100% das ações possuem <strong>Linha de Base (2023–2025)</strong> definida.</li>
+                                <li><span class="pill pill-ok">1.2</span> Audita <strong>Metas, Bases de Cálculo</strong> e alerta se Resíduos estiver sem <strong>indicador gravimétrico (kg)</strong>.</li>
+                                <li><span class="pill pill-ok">1.3</span> Mede a <strong>Cobertura Taxonômica (`X/17` categorias)</strong> em tempo real.</li>
+                                <li><span class="pill pill-ok">1.4</span> Confere atribuição e distribuição entre <strong>Áreas Executoras</strong>.</li>
+                                <li><span class="pill pill-ok">1.5</span> Valida <strong>Periodicidade + Indicadores</strong> vinculados em cada ação.</li>
+                                <li><span class="pill pill-ok">1.6</span> Confirma prontidão para exportação aberta (PDF, XLSX, JSON).</li>
+                            </ul>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--emerald); font-weight: 700; margin-top: 10px;">✓ Impede que o plano seja finalizado reproduzindo lacunas recorrentes.</p>
+                    </div>
+
+                    <div class="card" style="border-top: 4px solid var(--purple); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h3>2. Matriz de Corresponsabilidade & Fichas Setoriais (Desafio 1.4)</h3>
+                            <p style="margin-bottom: 10px;">Resolve o engajamento das áreas executoras no momento da elaboração do plano:</p>
+                            <ul>
+                                <li><strong>Consolidação Automática por Setor:</strong> agrupa ações, indicadores e periodicidades por área (<em>Engenharia, Compras, Contratos, Comunicação, TI, Gestão de Pessoas, Comissão</em>).</li>
+                                <li><strong>Rede de Pontos Focais:</strong> campo editável para registrar o Agente de Sustentabilidade de cada área (inspirado no modelo do MPF).</li>
+                                <li><strong>Ficha Setorial em PDF (1 clique):</strong> gera um documento individual para entregar a cada secretaria dizendo exatamente <em>o que executar, qual indicador informar e em qual periodicidade</em>.</li>
+                                <li><strong>Exportação Integrada:</strong> incluída automaticamente no <strong>PDF Completo do PLS</strong> e como <strong>2ª aba (`Governança por Área`) no Excel</strong>.</li>
+                            </ul>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--purple); font-weight: 700; margin-top: 10px;">✓ Transforma "engajar áreas" em instrumento formal de gestão.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Pesquisa "Ministério Público da União Verde" • ESMPU</span>
+                <span>Validação automatizada + Corresponsabilidade nominal pronta para o SEI</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: MONITORAMENTO E TRANSFERÊNCIA TECNOLÓGICA -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Desafios 1.5 e 1.6 • Rotina, Sustentação e Transferência</div>
+                    <h2>Monitoramento Gravimétrico & Kit de Transferência Tecnológica</h2>
+                </div>
+                <span class="slide-num-pill">Slide 9 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="two-col">
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="card" style="border-left: 4px solid var(--emerald);">
+                            <h3>Rotina de Monitoramento & Gravimetria (Desafio 1.5)</h3>
+                            <ul>
+                                <li>Integração direta com o portal de coleta primária <code>sustentabilidade.site</code>.</li>
+                                <li>Registro mensal/anual com População de Referência, Área (m²), Energia, Água e pesagem separada de <strong>Cooperativas (kg)</strong>, <strong>Compostagem (kg)</strong> e <strong>Aterro (kg)</strong>.</li>
+                                <li>Cálculo automático de índices <em>per capita</em>, por m² e da <strong>Taxa de Desvio de Aterro (%)</strong>, com salvamento local e exportação em Excel.</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="border-left: 4px solid var(--navy);">
+                            <h3>Orientação de Uso & Transferência Aberta (Desafio 1.6)</h3>
+                            <ul>
+                                <li><strong>Modo Apresentação + Guia Rápido embutidos</strong> na interface (botão permanente na barra lateral + deep-links <code>?view=apresentacao</code>).</li>
+                                <li><strong>Autonomia Operacional:</strong> funciona via GitHub Pages ou localmente em qualquer PC Windows via <code>iniciar_painel.bat</code>, acompanhado de Manual Ilustrado e Documentação Técnica v05.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="screenshot-frame">
+                        <img src="prints_manual/08b_monitoramento_serie.png" alt="Monitoramento Gravimétrico de Resíduos e Série Histórica">
+                        <div class="screenshot-caption">Aba Monitoramento: evolução gravimétrica (Linha de Base 2023–2025 → 2026) com redução da fração de aterro e cálculo automático de indicadores.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Transferência tecnológica sem custo de licenciamento para a ESMPU e demais ramos do MPU</span>
+                <span>Desafios 1.5 e 1.6</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: CRONOGRAMA E PRÓXIMOS PASSOS -->
+        <section class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-tag">Governança da Pesquisa & Encaminhamentos</div>
+                    <h2>Registro de Cronograma & Próxima Etapa (15ª Entrega – Jan/2027)</h2>
+                </div>
+                <span class="slide-num-pill">Slide 10 / 10</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="three-col">
+                    <div class="card" style="border-top: 4px solid var(--amber);">
+                        <h3>Adequação do Cronograma</h3>
+                        <p>A 14ª entrega foi antecipada de <strong>18/12/2026 para 09/12/2026</strong> (9 dias), atendendo à Coordenadoria de Pesquisa e Pós-Graduação da ESMPU para viabilizar o processamento orçamentário antes do recesso forense.</p>
+                        <p style="margin-top: 8px; color: var(--muted);"><strong>Impacto:</strong> a incorporação tecnológica das soluções foi integralmente concluída; a janela para escuta assistida in loco com a Comissão de Sustentabilidade foi preservada para o ciclo seguinte.</p>
+                    </div>
+                    <div class="card" style="border-top: 4px solid var(--emerald);">
+                        <h3>Aba Diagnóstico ESMPU</h3>
+                        <p>Mantém transparência institucional junto ao <strong>Processo SEI nº 0.01.000.1.004154/2024-96</strong>: sinaliza a etapa de tratativas finais para escuta técnica com a Comissão de Sustentabilidade, preservando integralmente o acervo documental preliminar da 11ª entrega no cofre expansível.</p>
+                    </div>
+                    <div class="card" style="border-top: 4px solid var(--navy);">
+                        <h3>Próxima Meta (20/01/2027)</h3>
+                        <p><strong>15ª Entrega:</strong> Elaboração do esboço de <strong>PLS "Modelo"</strong> utilizando a solução tecnológica v05, tendo o PLS 2026–2028 vigente da ESMPU como referência e incorporando eventuais ajustes da escuta junto à Comissão de Sustentabilidade.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: linear-gradient(135deg, #12263a, #194d57); color: #fff; border: none; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: auto;">
+                    <div>
+                        <h3 style="color: #7ee8d2; margin-bottom: 4px;">Solução Tecnológica Pronta para Demonstração e Transferência à ESMPU</h3>
+                        <p style="color: rgba(255,255,255,0.88); font-size: 0.86rem;">
+                            Painel Público: <strong>https://logisticasustentavel.github.io/pls/</strong> &nbsp;|&nbsp; Coleta Primária: <strong>http://sustentabilidade.site</strong>
+                        </p>
+                    </div>
+                    <div style="text-align: right; font-size: 0.8rem; color: rgba(255,255,255,0.85);">
+                        <strong>Grupo de Pesquisa MPU Verde</strong><br>
+                        Brasília, 09 de dezembro de 2026
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span>Escola Superior do Ministério Público da União – ESMPU</span>
+                <span>Obrigado! Use as setas ← → ou clique em "Abrir Painel ao Vivo" para demonstração interativa.</span>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const counter = document.getElementById('slide-counter');
+        let current = 0;
+
+        function showSlide(index) {
+            current = Math.max(0, Math.min(slides.length - 1, index));
+            slides.forEach((s, i) => s.classList.toggle('active', i === current));
+            if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
+        }
+
+        function nextSlide() { showSlide(current + 1); }
+        function prevSlide() { showSlide(current - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                showSlide(0);
+            } else if (e.key === 'End') {
+                showSlide(slides.length - 1);
+            }
+        });
+    </script>
+</body>
+</html>

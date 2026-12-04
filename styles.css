@@ -1699,4 +1699,110 @@ tbody tr:hover {
     justify-content: space-between;
 }
 
+/* ==========================================
+   V05: MODO APRESENTAÇÃO, AUDITORIA & GOVERNANÇA
+   ========================================== */
+.btn-presentation-launch {
+    background: linear-gradient(135deg, var(--accent), #16a085);
+    color: #fff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(22, 160, 133, 0.25);
+    border: none !important;
+}
+
+.btn-presentation-launch:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.modal-presentation-wide {
+    max-width: 980px !important;
+    width: 94% !important;
+    padding: 24px 28px !important;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.pres-flow-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(22, 160, 133, 0.08);
+    border: 1px solid rgba(22, 160, 133, 0.25);
+    border-radius: 12px;
+    flex-wrap: wrap;
+}
+
+.pres-flow-step {
+    flex: 1;
+    min-width: 155px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.pres-flow-step strong {
+    font-size: 0.84rem;
+    color: var(--text-main);
+}
+
+.pres-flow-arrow {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.pres-challenge-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.readiness-audit-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.readiness-audit-card.status-ok {
+    border-left: 4px solid #16a085;
+}
+
+.readiness-audit-card.status-warn {
+    border-left: 4px solid #e67e22;
+}
+
+.readiness-audit-card.status-fail {
+    border-left: 4px solid #e74c3c;
+}
+
+.autosave-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #16a085;
+    background: rgba(22, 160, 133, 0.1);
+    padding: 3px 8px;
+    border-radius: 10px;
+}
+
+
 

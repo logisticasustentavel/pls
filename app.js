@@ -57,7 +57,8 @@ const GlobalState = {
     plsWorkflow: {
         currentStep: 1,
         selectedEixos: [], // ['Energia Elétrica', 'Água']
-        actions: [] // [{ id, eixo, nome, descricao, indicadores: [] }]
+        actions: [], // [{ id, eixo, nome, descricao, indicadores: [] }]
+        focalPoints: {} // { 'Engenharia e Manutenção': 'Nome do Ponto Focal' }
     },
 
     setFilter(key, value) {
@@ -410,6 +411,27 @@ async function loadData() {
     } catch (error) {
         console.warn("Could not load highcharts geojson:", error);
     }
+
+    // V05: Suporte a deep-link (?view=apresentacao | guia | rateio | pls-etapa4)
+    try {
+        const viewParam = new URLSearchParams(window.location.search).get('view');
+        if (viewParam === 'apresentacao') {
+            setTimeout(() => openPresentationModal('matriz'), 250);
+        } else if (viewParam === 'guia') {
+            setTimeout(() => openPresentationModal('guia'), 250);
+        } else if (viewParam === 'rateio') {
+            setTimeout(() => {
+                document.querySelector('[data-target="screen-desafios"]')?.click();
+                switchSimulatorTab('rateio');
+                setTimeout(() => document.getElementById('sim-pane-rateio')?.scrollIntoView({ behavior: 'instant', block: 'center' }), 150);
+            }, 250);
+        } else if (viewParam === 'pls-etapa4') {
+            setTimeout(() => {
+                loadPlsModelESMPU(true);
+                setPlsStep(4);
+            }, 250);
+        }
+    } catch (e) { /* Ignore */ }
 }
 
 // ==========================================
@@ -1540,11 +1562,12 @@ function initMontePls() {
         btnExportPdf.addEventListener('click', () => exportPlsPDF());
     }
 
-    setPlsStep(1); // Inicializa no primeiro passo
+    loadPlsFromStorage();
+    setPlsStep(GlobalState.plsWorkflow.currentStep || 1); // Inicializa no passo restaurado ou passo 1
 }
 
 window.setPlsStep = function(step) {
-    if (step < 1 || step > 3) return;
+    if (step < 1 || step > 4) return;
     
     // Validações de avanço de passo
     if (step > 1 && GlobalState.plsWorkflow.selectedEixos.length === 0) {
@@ -1553,14 +1576,15 @@ window.setPlsStep = function(step) {
     }
     
     if (step > 2 && GlobalState.plsWorkflow.actions.length === 0) {
-        alert("Adicione pelo menos 1 Ação de Sustentabilidade antes de avançar para a vinculação de indicadores.");
+        alert("Adicione pelo menos 1 Ação de Sustentabilidade antes de avançar para a vinculação de indicadores ou validação.");
         return;
     }
     
     GlobalState.plsWorkflow.currentStep = step;
+    savePlsToStorage();
     
-    // Atualiza progresso visual das etapas
-    for (let i = 1; i <= 3; i++) {
+    // Atualiza progresso visual das etapas (1 a 4)
+    for (let i = 1; i <= 4; i++) {
         const container = document.getElementById(`pls-step-${i}-container`);
         const indicator = document.getElementById(`pls-step-indicator-${i}`);
         const line = document.getElementById(`pls-step-line-${i}`);
@@ -1600,6 +1624,8 @@ window.renderPlsWorkflow = function() {
         renderPlsStep2();
     } else if (step === 3) {
         renderPlsStep3();
+    } else if (step === 4) {
+        renderPlsStep4();
     }
 };
 
@@ -1654,6 +1680,7 @@ window.togglePlsEixo = function(eixo) {
         GlobalState.plsWorkflow.selectedEixos.push(eixo);
     }
     renderPlsStep1();
+    savePlsToStorage();
     renderPlsSidebarSummary();
 };
 
@@ -1912,12 +1939,14 @@ window.addPlsAction = function(eixo) {
     if (customContainer) customContainer.style.display = 'none';
     
     renderPlsStep2();
+    savePlsToStorage();
     renderPlsSidebarSummary();
 };
 
 window.removePlsAction = function(actionId) {
     GlobalState.plsWorkflow.actions = GlobalState.plsWorkflow.actions.filter(a => a.id !== actionId);
     renderPlsStep2();
+    savePlsToStorage();
     renderPlsSidebarSummary();
 };
 
@@ -2007,8 +2036,357 @@ window.toggleIndicatorLinkage = function(actionId, indicatorId) {
     }
     
     renderPlsStep3();
+    savePlsToStorage();
     renderPlsSidebarSummary();
     renderIndicadores(); // Sincroniza estado visual das tabelas
+};
+
+// ==========================================
+// V05: AUDITORIA DE PRONTIDÃO (6 DESAFIOS) E GOVERNANÇA POR ÁREA (ETAPA 4)
+// ==========================================
+const STORAGE_KEYS = {
+    pls: 'esmpu_pls_workflow_v5',
+    checklist: 'esmpu_checklist_v5',
+    monitoring: 'esmpu_monitoring_v5'
+};
+
+function savePlsToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.pls, JSON.stringify(GlobalState.plsWorkflow));
+    } catch (e) { /* Ignore quota/privacy mode */ }
+}
+
+function loadPlsFromStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.pls);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.selectedEixos) && Array.isArray(parsed.actions)) {
+            GlobalState.plsWorkflow = {
+                currentStep: parsed.currentStep || 1,
+                selectedEixos: parsed.selectedEixos,
+                actions: parsed.actions,
+                focalPoints: parsed.focalPoints || {}
+            };
+        }
+    } catch (e) { /* Ignore */ }
+}
+
+function saveChecklistToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.checklist, JSON.stringify(desafiosChecklistState));
+    } catch (e) { /* Ignore */ }
+}
+
+function loadChecklistFromStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.checklist);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === DESAFIOS_CHECKLIST_ITEMS.length) {
+            desafiosChecklistState = parsed;
+        }
+    } catch (e) { /* Ignore */ }
+}
+
+function saveMonitoringToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.monitoring, JSON.stringify(monitoringRecords));
+    } catch (e) { /* Ignore */ }
+}
+
+function loadMonitoringFromStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.monitoring);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+            monitoringRecords = parsed;
+            return true;
+        }
+    } catch (e) { /* Ignore */ }
+    return false;
+}
+
+function evaluatePlsReadiness() {
+    const actions = GlobalState.plsWorkflow.actions || [];
+    const eixos = GlobalState.plsWorkflow.selectedEixos || [];
+    const total = actions.length;
+
+    const standardNames = new Set(DIAG_GAP_DATA.map(d => normalizeTaxonomyText(d.acao)));
+    const coveredCats = new Set();
+    actions.forEach(a => {
+        const norm = normalizeTaxonomyText(a.nome);
+        if (standardNames.has(norm)) coveredCats.add(norm);
+    });
+
+    const withBaseline = actions.filter(a => a.linhaBase && a.linhaBase.trim() && a.linhaBase.trim().toLowerCase() !== 'a levantar').length;
+    const withMetaAndBase = actions.filter(a => a.meta && a.meta.trim() && a.meta.trim().toLowerCase() !== 'a definir' && a.baseCalculo).length;
+
+    const gravimetricIds = new Set(['44', '45', '46', '47', '48']);
+    const hasResiduosAxis = eixos.includes('Resíduos') || actions.some(a => a.eixo === 'Resíduos');
+    const hasGravimetricLinked = actions.some(a => a.eixo === 'Resíduos' && (a.indicadores || []).some(id => {
+        if (gravimetricIds.has(String(id))) return true;
+        const found = indicadoresData.find(ind => String(ind.id) === String(id));
+        return found && String(found.categoria || '').toLowerCase().includes('gravim');
+    }));
+
+    const areasSet = new Set(actions.map(a => a.areaResponsavel || 'Comissão de Sustentabilidade'));
+    const withArea = actions.filter(a => a.areaResponsavel && a.areaResponsavel.trim()).length;
+    const withPeriodAndInd = actions.filter(a => a.periodicidade && (a.indicadores || []).length > 0).length;
+
+    const checks = [
+        {
+            ref: 'Desafio 1.1',
+            titulo: 'Diagnóstico e Linha de Base (2023–2025)',
+            status: total > 0 && withBaseline === total ? 'ok' : (withBaseline > 0 ? 'warn' : 'fail'),
+            detalhe: total === 0
+                ? 'Nenhuma ação cadastrada para avaliar a Linha de Base.'
+                : `${withBaseline} de ${total} ação(ões) possuem Linha de Base registrada.`,
+            acaoTexto: 'Revisar na Etapa 2',
+            acaoKey: 'step2'
+        },
+        {
+            ref: 'Desafio 1.2',
+            titulo: 'Bases de Cálculo, Metas e Gravimetria (kg)',
+            status: total === 0 ? 'fail' : (withMetaAndBase === total && (!hasResiduosAxis || hasGravimetricLinked) ? 'ok' : 'warn'),
+            detalhe: total === 0
+                ? 'Cadastre ações e vincule indicadores para auditar metas e gravimetria.'
+                : `${withMetaAndBase}/${total} ações com meta e base de cálculo. ${hasResiduosAxis ? (hasGravimetricLinked ? 'Indicador gravimétrico (kg) ativo em Resíduos.' : 'Alerta: eixo Resíduos ainda sem indicador gravimétrico (IDs 44–48).') : 'Eixo Resíduos fora do escopo.'}`,
+            acaoTexto: 'Vincular Indicadores (Etapa 3)',
+            acaoKey: 'step3'
+        },
+        {
+            ref: 'Desafio 1.3',
+            titulo: 'Padronização Taxonômica (Camada Dupla)',
+            status: coveredCats.size >= 12 ? 'ok' : (coveredCats.size >= 6 ? 'warn' : 'fail'),
+            detalhe: `${coveredCats.size} de 17 categorias consolidadas cobertas (${Math.round((coveredCats.size / 17) * 100)}%). Camada dupla preserva a forma de trabalho local.`,
+            acaoTexto: 'Consultar Lacunas / Taxonomia',
+            acaoKey: 'diagnostico'
+        },
+        {
+            ref: 'Desafio 1.4',
+            titulo: 'Articulação e Corresponsabilidade entre Áreas',
+            status: total > 0 && withArea === total && areasSet.size >= 3 ? 'ok' : (withArea > 0 ? 'warn' : 'fail'),
+            detalhe: total === 0
+                ? 'Nenhuma área executora vinculada ainda.'
+                : `${withArea}/${total} ações atribuídas, distribuídas em ${areasSet.size} área(s) executora(s).`,
+            acaoTexto: 'Definir Pontos Focais abaixo',
+            acaoKey: 'governanca'
+        },
+        {
+            ref: 'Desafio 1.5',
+            titulo: 'Rotina de Monitoramento & Indicadores Auditáveis',
+            status: total > 0 && withPeriodAndInd === total ? 'ok' : (withPeriodAndInd > 0 ? 'warn' : 'fail'),
+            detalhe: total === 0
+                ? 'Adicione ações e vincule métricas para consolidar a rotina de coleta.'
+                : `${withPeriodAndInd} de ${total} ação(ões) possuem periodicidade e ao menos 1 indicador vinculado.`,
+            acaoTexto: 'Abrir Monitoramento',
+            acaoKey: 'coleta'
+        },
+        {
+            ref: 'Desafio 1.6',
+            titulo: 'Solução Aberta e Prontidão para Transferência',
+            status: total > 0 ? 'ok' : 'warn',
+            detalhe: 'Autosave local ativo no navegador + exportação aberta em JSON, Excel (2 abas) e PDF institucional (com fichas por área).',
+            acaoTexto: 'Ver Guia & Transferência',
+            acaoKey: 'guia'
+        }
+    ];
+
+    let points = 0;
+    checks.forEach(c => {
+        if (c.status === 'ok') points += 1;
+        else if (c.status === 'warn') points += 0.5;
+    });
+    const score = total === 0 ? 0 : Math.round((points / checks.length) * 100);
+
+    return { score, checks, coveredCount: coveredCats.size, areasCount: areasSet.size };
+}
+
+function getGovernanceSummaryByArea() {
+    const map = {};
+    (GlobalState.plsWorkflow.actions || []).forEach(act => {
+        const area = act.areaResponsavel || 'Comissão de Sustentabilidade';
+        if (!map[area]) {
+            map[area] = {
+                area,
+                focalPoint: (GlobalState.plsWorkflow.focalPoints && GlobalState.plsWorkflow.focalPoints[area]) || '',
+                actions: [],
+                periodicidades: new Set(),
+                indicadoresSet: new Set()
+            };
+        }
+        map[area].actions.push(act);
+        if (act.periodicidade) map[area].periodicidades.add(act.periodicidade);
+        (act.indicadores || []).forEach(id => map[area].indicadoresSet.add(String(id)));
+    });
+    return Object.values(map).sort((a, b) => b.actions.length - a.actions.length);
+}
+
+window.updateAreaFocalPoint = function(area, value) {
+    if (!GlobalState.plsWorkflow.focalPoints) GlobalState.plsWorkflow.focalPoints = {};
+    GlobalState.plsWorkflow.focalPoints[area] = value.trim();
+    savePlsToStorage();
+};
+
+window.runReadinessAction = function(key) {
+    if (key === 'step2') setPlsStep(2);
+    else if (key === 'step3') setPlsStep(3);
+    else if (key === 'diagnostico') document.querySelector('[data-target="screen-diagnostico"]')?.click();
+    else if (key === 'governanca') document.getElementById('pls-governance-matrix-container')?.scrollIntoView({ behavior: 'smooth' });
+    else if (key === 'coleta') document.querySelector('[data-target="screen-coleta"]')?.click();
+    else if (key === 'guia') openPresentationModal('guia');
+};
+
+function renderPlsStep4() {
+    const auditGrid = document.getElementById('pls-readiness-audit-grid');
+    const scoreBadge = document.getElementById('pls-readiness-score-badge');
+    const govContainer = document.getElementById('pls-governance-matrix-container');
+    if (!auditGrid || !govContainer) return;
+
+    const readiness = evaluatePlsReadiness();
+    if (scoreBadge) {
+        const label = readiness.score >= 85 ? 'Pronto para Aprovação' : (readiness.score >= 55 ? 'Ajustes Recomendados' : 'Em Elaboração');
+        const bg = readiness.score >= 85 ? 'rgba(22, 160, 133, 0.15)' : (readiness.score >= 55 ? 'rgba(230, 126, 34, 0.15)' : 'rgba(231, 76, 60, 0.15)');
+        const fg = readiness.score >= 85 ? '#16a085' : (readiness.score >= 55 ? '#d35400' : '#c0392b');
+        scoreBadge.style.background = bg;
+        scoreBadge.style.color = fg;
+        scoreBadge.textContent = `Prontidão: ${readiness.score}% • ${label}`;
+    }
+
+    auditGrid.innerHTML = readiness.checks.map(c => {
+        const icon = c.status === 'ok' ? 'check-circle-2' : (c.status === 'warn' ? 'alert-triangle' : 'x-circle');
+        const iconColor = c.status === 'ok' ? '#16a085' : (c.status === 'warn' ? '#e67e22' : '#e74c3c');
+        const badgeTxt = c.status === 'ok' ? 'Atendido' : (c.status === 'warn' ? 'Atenção' : 'Pendente');
+        return `
+            <div class="readiness-audit-card status-${c.status}">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                        <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: ${iconColor}; display: inline-flex; align-items: center; gap: 5px;">
+                            <i data-lucide="${icon}" style="width: 15px; height: 15px;"></i> ${c.ref}
+                        </span>
+                        <span style="font-size: 0.72rem; font-weight: 700; color: ${iconColor}; background: rgba(0,0,0,0.04); padding: 2px 8px; border-radius: 10px;">${badgeTxt}</span>
+                    </div>
+                    <strong style="display: block; font-size: 0.9rem; color: var(--text-main); margin-bottom: 5px;">${c.titulo}</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0; line-height: 1.45;">${c.detalhe}</p>
+                </div>
+                <div style="margin-top: 6px;">
+                    <button class="btn-pls-session" style="font-size: 0.74rem; padding: 4px 10px;" onclick="runReadinessAction('${c.acaoKey}')">
+                        ${c.acaoTexto}
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const areas = getGovernanceSummaryByArea();
+    if (areas.length === 0) {
+        govContainer.innerHTML = `<p style="font-style: italic; color: var(--text-muted); padding: 14px;">Adicione ações na Etapa 2 para gerar automaticamente a Matriz de Corresponsabilidade por Área.</p>`;
+    } else {
+        govContainer.innerHTML = `
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Área Responsável</th>
+                        <th style="text-align: left; width: 240px;">Ponto Focal / Agente Setorial</th>
+                        <th style="text-align: center; width: 90px;">Ações</th>
+                        <th style="text-align: center; width: 100px;">Indicadores</th>
+                        <th style="text-align: left;">Periodicidades</th>
+                        <th style="text-align: center; width: 150px;">Ficha de Coleta</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${areas.map(item => {
+                        const safeAreaAttr = item.area.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        const safeFocal = (item.focalPoint || '').replace(/"/g, '&quot;');
+                        const periodBadges = [...item.periodicidades].map(p => `<span style="display:inline-block; background: rgba(52, 152, 219, 0.14); color: #2980b9; padding: 2px 7px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; margin: 2px;">${p}</span>`).join('');
+                        return `
+                            <tr>
+                                <td style="font-weight: 700; color: var(--text-main); font-size: 0.86rem;">${item.area}</td>
+                                <td>
+                                    <input type="text" class="glass-input" style="width: 100%; padding: 6px 9px; font-size: 0.8rem;" placeholder="Nome / E-mail do Ponto Focal..." value="${safeFocal}" onchange="updateAreaFocalPoint('${safeAreaAttr}', this.value)">
+                                </td>
+                                <td style="text-align: center; font-weight: 700;">${item.actions.length}</td>
+                                <td style="text-align: center; font-weight: 700; color: #16a085;">${item.indicadoresSet.size}</td>
+                                <td>${periodBadges || '-'}</td>
+                                <td style="text-align: center;">
+                                    <button class="indicador-col-add-btn" onclick="exportAreaFichaPDF('${safeAreaAttr}')" style="padding: 5px 10px; font-size: 0.76rem; white-space: nowrap;">
+                                        <i data-lucide="file-text" style="width: 13px;"></i> Ficha PDF
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    lucide.createIcons();
+}
+
+window.exportAreaFichaPDF = function(areaName) {
+    const areas = getGovernanceSummaryByArea();
+    const entry = areas.find(a => a.area === areaName);
+    if (!entry) return alert("Nenhuma ação encontrada para esta área.");
+
+    const printWindow = window.open('', '_blank');
+    let html = `<html><head><title>Ficha de Coleta e Corresponsabilidade - ${entry.area}</title><style>
+        @page { size: portrait; margin: 18mm; }
+        body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #2c3e50; line-height: 1.45; font-size: 12px; }
+        .header { border-bottom: 2px solid #2c3e50; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .header h1 { margin: 0; font-size: 18px; }
+        .meta-box { background: #f8fafc; border-left: 4px solid #9b59b6; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #d5dbe1; padding: 8px; text-align: left; vertical-align: top; font-size: 11px; }
+        th { background: #2c3e50; color: #fff; }
+    </style></head><body>
+    <div class="header">
+        <div>
+            <h1>Ficha Setorial de Coleta e Execução do PLS</h1>
+            <p style="margin:3px 0 0 0; color:#666; font-weight:bold;">Área Responsável: ${entry.area} • ESMPU / MPU Verde (Desafio 1.4)</p>
+        </div>
+        <div style="text-align:right; font-size:11px; color:#666;">Emitido em: ${new Date().toLocaleDateString('pt-BR')}</div>
+    </div>
+    <div class="meta-box">
+        <strong>Ponto Focal / Agente de Sustentabilidade:</strong> ${entry.focalPoint || 'A designar pela chefia da área'} &nbsp;|&nbsp;
+        <strong>Total de Ações:</strong> ${entry.actions.length} &nbsp;|&nbsp;
+        <strong>Indicadores Sob Acompanhamento:</strong> ${entry.indicadoresSet.size} &nbsp;|&nbsp;
+        <strong>Periodicidades:</strong> ${[...entry.periodicidades].join(', ') || '-'}
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:14%;">Eixo</th>
+                <th style="width:28%;">Ação Consolidada & Forma de Trabalho</th>
+                <th style="width:16%;">Periodicidade / Base</th>
+                <th style="width:18%;">Linha de Base & Meta</th>
+                <th style="width:24%;">Indicadores a Informar</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${entry.actions.map(act => {
+                const inds = (act.indicadores || []).map(id => {
+                    const f = indicadoresData.find(ind => String(ind.id) === String(id));
+                    return f ? `• ${f.nome} (ID ${f.id})` : `• ID ${id}`;
+                }).join('<br>') || '<em>Sem indicador vinculado</em>';
+                return `<tr>
+                    <td><strong>${act.eixo}</strong></td>
+                    <td><strong>${act.nome}</strong><br><span style="color:#555; font-style:italic;">${act.descricao}</span></td>
+                    <td>${act.periodicidade || 'Mensal'}<br><small style="color:#555;">${act.baseCalculo || '-'}</small></td>
+                    <td><strong>Base:</strong> ${act.linhaBase || '-'}<br><strong>Meta:</strong> ${act.meta || '-'}</td>
+                    <td>${inds}</td>
+                </tr>`;
+            }).join('')}
+        </tbody>
+    </table>
+    <p style="margin-top: 22px; font-size: 10.5px; color: #666;">* Ficha gerada automaticamente pelo Assistente PLS (v05) para articulação das áreas executoras e envio periódico à Comissão de Sustentabilidade / portal sustentabilidade.site.</p>
+    </body></html>`;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    setTimeout(() => { printWindow.print(); printWindow.close(); }, 450);
 };
 
 // Renderização do Resumo da Barra Lateral Direita
@@ -2084,6 +2462,25 @@ window.renderPlsSidebarSummary = function() {
         </ul>
     `;
     box.appendChild(linkageBox);
+
+    // V05: Prontidão & Cobertura Taxonômica em tempo real
+    const readiness = evaluatePlsReadiness();
+    const readinessBox = document.createElement('div');
+    readinessBox.className = 'pls-summary-box-item';
+    const scoreColor = readiness.score >= 85 ? '#16a085' : (readiness.score >= 55 ? '#e67e22' : '#e74c3c');
+    readinessBox.innerHTML = `
+        <h4 style="display:flex; align-items:center; gap:6px; margin: 0 0 6px 0;"><i data-lucide="shield-check" style="width:14px; color: ${scoreColor};"></i> Prontidão (6 Desafios)</h4>
+        <ul>
+            <li><span>Índice de Prontidão</span><strong style="color:${scoreColor};">${readiness.score}%</strong></li>
+            <li><span>Cobertura Taxonômica</span><strong>${readiness.coveredCount} / 17</strong></li>
+            <li><span>Áreas Executoras</span><strong>${readiness.areasCount}</strong></li>
+        </ul>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span class="autosave-pill"><i data-lucide="check" style="width:11px; height:11px;"></i> Salvo localmente</span>
+            ${GlobalState.plsWorkflow.actions.length > 0 ? `<button class="btn-pls-session" style="font-size:0.72rem; padding: 3px 8px;" onclick="setPlsStep(4)">Auditar →</button>` : ''}
+        </div>
+    `;
+    box.appendChild(readinessBox);
     
     // Botão de Reset
     const resetBtnContainer = document.createElement('div');
@@ -2103,8 +2500,10 @@ window.resetPlsWorkflow = function() {
         GlobalState.plsWorkflow = {
             currentStep: 1,
             selectedEixos: [],
-            actions: []
+            actions: [],
+            focalPoints: {}
         };
+        try { localStorage.removeItem(STORAGE_KEYS.pls); } catch (e) {}
         setPlsStep(1);
     }
 };
@@ -2135,6 +2534,7 @@ window.addToPlsCart = function(indicadorId) {
         const action = axisActions[0];
         if (!action.indicadores.includes(String(indicadorId))) {
             action.indicadores.push(String(indicadorId));
+            savePlsToStorage();
             alert(`Métrica vinculada com sucesso à ação "${action.nome}"!`);
             renderIndicadores();
             renderPlsSidebarSummary();
@@ -2153,6 +2553,7 @@ window.addToPlsCart = function(indicadorId) {
             const action = axisActions[idx];
             if (!action.indicadores.includes(String(indicadorId))) {
                 action.indicadores.push(String(indicadorId));
+                savePlsToStorage();
                 alert(`Métrica vinculada com sucesso à ação "${action.nome}"!`);
                 renderIndicadores();
                 renderPlsSidebarSummary();
@@ -2190,8 +2591,10 @@ function loadPlsSession(file) {
                 GlobalState.plsWorkflow = {
                     currentStep: parsed.currentStep || 1,
                     selectedEixos: parsed.selectedEixos,
-                    actions: parsed.actions
+                    actions: parsed.actions,
+                    focalPoints: parsed.focalPoints || {}
                 };
+                savePlsToStorage();
                 setPlsStep(GlobalState.plsWorkflow.currentStep);
                 alert("Sessão do PLS carregada com sucesso!");
             } else {
@@ -2250,6 +2653,20 @@ function exportPlsExcel() {
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Planejamento PLS');
+
+    // Aba 2: Matriz de Governança por Área Responsável (Desafio 1.4)
+    const govRows = getGovernanceSummaryByArea().map(g => ({
+        'Área Responsável': g.area,
+        'Ponto Focal / Agente Setorial': g.focalPoint || 'A designar',
+        'Qtd. Ações': g.actions.length,
+        'Qtd. Indicadores': g.indicadoresSet.size,
+        'Periodicidades': [...g.periodicidades].join(', '),
+        'Ações Vinculadas': g.actions.map(a => `[${a.eixo}] ${a.nome}`).join(' | ')
+    }));
+    const wsGov = XLSX.utils.json_to_sheet(govRows);
+    wsGov['!cols'] = [{wch: 30}, {wch: 28}, {wch: 12}, {wch: 16}, {wch: 24}, {wch: 70}];
+    XLSX.utils.book_append_sheet(wb, wsGov, 'Governança por Área');
+
     XLSX.writeFile(wb, 'Planejamento_PLS_ESMPU_Modelo.xlsx');
 }
 
@@ -2289,6 +2706,39 @@ function exportPlsPDF() {
     html += `<div class="intro">`;
     html += `<p style="margin:0;">Este documento consolida o Planejamento de Logística Sustentável construído de forma padronizada. Vincula os <strong>Eixos Temáticos</strong> às <strong>Ações Consolidadas</strong>, detalhando a <strong>Forma de Trabalho Operacional (Ação Bruta)</strong>, a <strong>Área Responsável</strong>, a <strong>Periodicidade de Coleta</strong>, a <strong>Base de Cálculo</strong>, a <strong>Linha de Base (2023–2025)</strong>, as <strong>Metas (2026–2028)</strong> e os <strong>Indicadores de Desempenho</strong>.</p>`;
     html += `</div>`;
+
+    // V05: Quadro de Prontidão (6 Desafios) + Matriz de Governança por Área no PDF
+    const readiness = evaluatePlsReadiness();
+    const govAreas = getGovernanceSummaryByArea();
+    html += `<div style="margin-bottom: 20px; border: 1px solid #d5dbe1; border-radius: 6px; padding: 12px 14px; background: #fcfdfd; page-break-inside: avoid;">
+        <div style="font-size: 13px; font-weight: 700; color: #2c3e50; margin-bottom: 8px; border-bottom: 1px solid #e5eaef; padding-bottom: 5px;">
+            Resumo Executivo de Prontidão (Superação dos 6 Desafios – Relatório 12): <span style="color:#16a085;">${readiness.score}%</span> | Cobertura Taxonômica: ${readiness.coveredCount}/17 categorias
+        </div>
+        <div style="font-size: 11px; color: #444; margin-bottom: 10px;">
+            ${readiness.checks.map(c => `<span style="display:inline-block; margin: 2px 8px 2px 0;"><strong>${c.ref}:</strong> ${c.status === 'ok' ? '✓ Atendido' : (c.status === 'warn' ? '⚠ Atenção' : '✕ Pendente')}</span>`).join('')}
+        </div>
+        <div style="font-size: 12px; font-weight: 700; color: #2c3e50; margin-bottom: 6px;">Matriz de Governança e Corresponsabilidade por Área (Desafio 1.4)</div>
+        <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
+            <thead>
+                <tr style="background:#2c3e50; color:#fff;">
+                    <th style="padding:5px 7px; text-align:left; border:1px solid #2c3e50;">Área Responsável</th>
+                    <th style="padding:5px 7px; text-align:left; border:1px solid #2c3e50;">Ponto Focal</th>
+                    <th style="padding:5px 7px; text-align:center; border:1px solid #2c3e50;">Ações</th>
+                    <th style="padding:5px 7px; text-align:center; border:1px solid #2c3e50;">Indicadores</th>
+                    <th style="padding:5px 7px; text-align:left; border:1px solid #2c3e50;">Periodicidades</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${govAreas.map(g => `<tr>
+                    <td style="padding:5px 7px; border:1px solid #dfe4ea;"><strong>${g.area}</strong></td>
+                    <td style="padding:5px 7px; border:1px solid #dfe4ea;">${g.focalPoint || 'A designar'}</td>
+                    <td style="padding:5px 7px; border:1px solid #dfe4ea; text-align:center;">${g.actions.length}</td>
+                    <td style="padding:5px 7px; border:1px solid #dfe4ea; text-align:center;">${g.indicadoresSet.size}</td>
+                    <td style="padding:5px 7px; border:1px solid #dfe4ea;">${[...g.periodicidades].join(', ') || '-'}</td>
+                </tr>`).join('')}
+            </tbody>
+        </table>
+    </div>`;
 
     GlobalState.plsWorkflow.selectedEixos.forEach(eixo => {
         const axisActions = GlobalState.plsWorkflow.actions.filter(a => a.eixo === eixo);
@@ -2395,7 +2845,7 @@ const DIAG_DESAFIOS_REL12 = [
             '2) Regra Prática para Prédios Compartilhados: Na ausência de hidrômetro ou medidor exclusivo, adotar o rateio proporcional por área ocupada (m²) ou por população residente da unidade.',
             '3) Registro de Marco Zero no PLS: Documentar explicitamente a Linha de Base (2023–2025) dentro de cada ação cadastrada no plano.'
         ],
-        ferramentaAcao: 'Módulo de Monitoramento & Coleta Padronizada (sustentabilidade.site) + campo "Linha de Base 2023–2025" no Monte seu PLS.',
+        ferramentaAcao: 'Calculadora de Rateio para Prédios Compartilhados + Monitoramento & Coleta Padronizada (sustentabilidade.site) + campo "Linha de Base 2023–2025" auditado no Monte seu PLS.',
         targetTab: 'screen-coleta',
         targetLabel: 'Abrir Coleta & Linha de Base'
     },
@@ -2446,9 +2896,9 @@ const DIAG_DESAFIOS_REL12 = [
             '2) Ponto Focal / Agente de Sustentabilidade Setorial: Designar 1 representante técnico em cada secretaria/área estratégica para validar os dados do seu setor.',
             '3) Devolutiva Visual Rápida: Compartilhar os gráficos do painel nas reuniões trimestrais para que as áreas enxerguem o resultado prático dos dados enviados.'
         ],
-        ferramentaAcao: 'Seletor obrigatório de "Área Responsável" na Etapa 2 do Monte seu PLS e no formulário de Monitoramento.',
+        ferramentaAcao: 'Seletor de "Área Responsável" na Etapa 2 + Matriz de Corresponsabilidade, cadastro de Pontos Focais e Fichas Setoriais em PDF na Etapa 4 do Monte seu PLS.',
         targetTab: 'screen-monte-pls',
-        targetLabel: 'Definir Áreas no Monte seu PLS'
+        targetLabel: 'Ver Governança no Monte seu PLS'
     },
     {
         num: '1.5',
@@ -2480,7 +2930,7 @@ const DIAG_DESAFIOS_REL12 = [
             '2) Templates Pré-Configurados (Pronto para Uso): Disponibilizar o template "PLS Modelo ESMPU" já preenchido, evitando que a equipe comece do zero.',
             '3) Kit de Transferência Tecnológica Autônomo: Entregar código-fonte aberto, lançador local automatizado (iniciar_painel.bat) e manual ilustrado passo a passo.'
         ],
-        ferramentaAcao: 'Painel BI + Assistente PLS 100% aberto, com templates "PLS ESMPU (Base)" e "PLS Modelo ESMPU (Completo)" em 1 clique.',
+        ferramentaAcao: 'Painel BI + Assistente PLS 100% aberto com salvamento automático local, Modo Apresentação, Guia Rápido e templates "PLS ESMPU" em 1 clique.',
         targetTab: 'screen-diagnostico',
         targetLabel: 'Ver Diagnóstico & Templates'
     }
@@ -2505,12 +2955,15 @@ const DESAFIOS_CHECKLIST_ITEMS = [
 ];
 
 function initDiagnosticoESMPU() {
+    loadChecklistFromStorage();
     renderDiagnosticoCharts();
     renderGapAnalysisTable();
     renderEsmpuConsolidationTable();
     renderDesafiosScreen();
     runBaseCalculoSimulator();
+    runRateioSimulator();
     renderDesafiosChecklist();
+    renderPresentationMatrix();
 }
 
 window.toggleDiagSavedArchive = function() {
@@ -2673,6 +3126,7 @@ window.addGapRecommendationToPls = function(gapIdx) {
     };
 
     GlobalState.plsWorkflow.actions.push(newAction);
+    savePlsToStorage();
     renderGapAnalysisTable();
     renderPlsSidebarSummary();
     alert(`Ação "${item.labelCurta}" adicionada ao Monte seu PLS com ${item.indIds.length} indicador(es) vinculado(s)!`);
@@ -2810,8 +3264,75 @@ window.runBaseCalculoSimulator = function() {
     `;
 };
 
+window.switchSimulatorTab = function(tab) {
+    const pFlut = document.getElementById('sim-pane-flutuante');
+    const pRat = document.getElementById('sim-pane-rateio');
+    const bFlut = document.getElementById('btn-sim-tab-flutuante');
+    const bRat = document.getElementById('btn-sim-tab-rateio');
+    if (pFlut) pFlut.style.display = tab === 'flutuante' ? 'block' : 'none';
+    if (pRat) pRat.style.display = tab === 'rateio' ? 'block' : 'none';
+    if (bFlut) bFlut.className = tab === 'flutuante' ? 'btn-pls-session btn-pls-session-primary' : 'btn-pls-session';
+    if (bRat) bRat.className = tab === 'rateio' ? 'btn-pls-session btn-pls-session-primary' : 'btn-pls-session';
+    if (tab === 'rateio') runRateioSimulator();
+    else runBaseCalculoSimulator();
+};
+
+window.runRateioSimulator = function() {
+    const box = document.getElementById('rat-results-box');
+    if (!box) return;
+
+    const criterio = document.getElementById('rat-criterio')?.value || 'area';
+    const lblTotal = document.getElementById('lbl-rat-total');
+    const lblUnid = document.getElementById('lbl-rat-unidade');
+    if (lblTotal) lblTotal.textContent = criterio === 'area' ? 'Área Total do Prédio (m²)' : 'População Total do Prédio';
+    if (lblUnid) lblUnid.textContent = criterio === 'area' ? 'Área da Unidade (m²)' : 'População da Unidade';
+
+    const totalPredio = Math.max(1, parseFloat(document.getElementById('rat-total')?.value) || 1);
+    const parcelaUnidade = Math.max(0, parseFloat(document.getElementById('rat-unidade')?.value) || 0);
+    const kwhTotal = parseFloat(document.getElementById('rat-kwh-total')?.value) || 0;
+    const m3Total = parseFloat(document.getElementById('rat-m3-total')?.value) || 0;
+
+    const fator = Math.min(1, parcelaUnidade / totalPredio);
+    const fatorPct = (fator * 100).toFixed(1);
+    const kwhRateado = Math.round(kwhTotal * fator);
+    const m3Rateado = Number((m3Total * fator).toFixed(1));
+    const critTexto = criterio === 'area' ? `área ocupada (${parcelaUnidade} de ${totalPredio} m²)` : `população residente (${parcelaUnidade} de ${totalPredio} pessoas)`;
+
+    box.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-glass);">
+            <span><strong>Fator de Rateio da Unidade:</strong> <strong style="color: var(--accent); font-size: 1rem;">${fatorPct}%</strong></span>
+            <span style="background: rgba(52, 152, 219, 0.14); color: #2980b9; padding: 2px 8px; border-radius: 10px; font-size: 0.74rem; font-weight: 700;">Critério auditável p/ Prédio Compartilhado</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div style="background: var(--bg-glass); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-glass);">
+                <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">ENERGIA ATRIBUÍDA À UNIDADE</div>
+                <div style="font-weight: 700; color: var(--text-main); font-size: 0.96rem;">${kwhRateado.toLocaleString('pt-BR')} kWh/mês</div>
+            </div>
+            <div style="background: var(--bg-glass); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-glass);">
+                <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">ÁGUA ATRIBUÍDA À UNIDADE</div>
+                <div style="font-weight: 700; color: var(--text-main); font-size: 0.96rem;">${m3Rateado.toLocaleString('pt-BR')} m³/mês</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted);">
+            <span><strong>Nota de Linha de Base:</strong> Rateio de ${fatorPct}% por ${critTexto}.</span>
+            <button class="btn-pls-session btn-pls-session-primary" style="padding: 5px 10px; font-size: 0.76rem;" onclick="applyRateioToFlutuante(${kwhRateado}, ${m3Rateado})">
+                Aplicar no Simulador Per Capita →
+            </button>
+        </div>
+    `;
+};
+
+window.applyRateioToFlutuante = function(kwhRateado, m3Rateado) {
+    const elKwh = document.getElementById('sim-kwh');
+    const elM3 = document.getElementById('sim-m3');
+    if (elKwh) elKwh.value = kwhRateado;
+    if (elM3) elM3.value = m3Rateado;
+    switchSimulatorTab('flutuante');
+};
+
 window.toggleDesafioChecklist = function(idx) {
     desafiosChecklistState[idx] = !desafiosChecklistState[idx];
+    saveChecklistToStorage();
     renderDesafiosChecklist();
 };
 
@@ -2924,8 +3445,10 @@ window.loadPlsModelESMPU = function(includeRecommendations) {
     GlobalState.plsWorkflow = {
         currentStep: 2,
         selectedEixos: eixos,
-        actions: actions
+        actions: actions,
+        focalPoints: GlobalState.plsWorkflow.focalPoints || {}
     };
+    savePlsToStorage();
 
     navBtns.forEach(b => { if (b.getAttribute('data-target') === 'screen-monte-pls') b.click(); });
     setPlsStep(2);
@@ -2934,10 +3457,166 @@ window.loadPlsModelESMPU = function(includeRecommendations) {
 };
 
 // ==========================================
+// V05: MODO APRESENTAÇÃO EXECUTIVA DA SOLUÇÃO TECNOLÓGICA (14ª ENTREGA)
+// ==========================================
+const PRESENTATION_MATRIX = [
+    {
+        num: '1.1',
+        cor: '#3498db',
+        titulo: 'Diagnóstico e Linha de Base',
+        antes: 'Dados dispersos entre áreas e ausência de medição própria em prédios compartilhados.',
+        depois: 'Calculadora de Rateio para Prédios Compartilhados + Formulário unificado + campo obrigatório de Linha de Base (2023–2025) auditado na Etapa 4.',
+        demoLabel: 'Testar Rateio (1.1)',
+        demoAction: 'rateio'
+    },
+    {
+        num: '1.2',
+        cor: '#e74c3c',
+        titulo: 'Indicadores, Público Flutuante e Metas',
+        antes: 'Bases de cálculo divergentes, distorção por público flutuante escolar e Resíduos sem pesagem (kg).',
+        depois: '7 novos indicadores gravimétricos (IDs 44–50), Simulador de População Equivalente Ponderada e alerta automático de gravimetria no Validador do PLS.',
+        demoLabel: 'Ver Simulador & Gravimetria',
+        demoAction: 'flutuante'
+    },
+    {
+        num: '1.3',
+        cor: '#e67e22',
+        titulo: 'Padronização de Nomenclaturas',
+        antes: 'Estruturas heterogêneas (ESMPU, MPF, MPT) dificultando comparações e reuso de boas práticas.',
+        depois: 'Arquitetura em Camada Dupla (17 Ações Consolidadas + Ação Bruta local), base higienizada de 257 ações e medidor de cobertura taxonômica em tempo real.',
+        demoLabel: 'Abrir Camada Dupla (Etapa 2)',
+        demoAction: 'pls-step2'
+    },
+    {
+        num: '1.4',
+        cor: '#9b59b6',
+        titulo: 'Articulação e Engajamento das Áreas',
+        antes: 'Comissão central sem mapa claro de quem executa cada ação e envia cada dado.',
+        depois: 'Matriz de Governança e Corresponsabilidade por Área (Etapa 4), cadastro de Pontos Focais setoriais e emissão de Ficha de Coleta em PDF por área.',
+        demoLabel: 'Ver Matriz de Governança (Etapa 4)',
+        demoAction: 'pls-step4'
+    },
+    {
+        num: '1.5',
+        cor: '#16a085',
+        titulo: 'Transformar Monitoramento em Rotina',
+        antes: 'Acompanhamento previsto no texto do plano, mas difícil de sustentar com séries comparáveis.',
+        depois: 'Módulo de Coleta Padronizada integrado ao sustentabilidade.site, série histórica 2023–2026 com taxa de desvio de aterro e exportação pronta para o SEI.',
+        demoLabel: 'Abrir Monitoramento',
+        demoAction: 'coleta'
+    },
+    {
+        num: '1.6',
+        cor: '#2c3e50',
+        titulo: 'Ferramenta Aberta e Capacitação',
+        antes: 'Dependência de licenças proprietárias (BI pago) e barreira de capacitação das equipes.',
+        depois: 'SPA web 100% aberta (zero licença), salvamento automático local, templates PLS ESMPU em 1 clique, Guia Rápido embutido e pacote offline (iniciar_painel.bat).',
+        demoLabel: 'Ver Guia & Transferência',
+        demoAction: 'guia'
+    }
+];
+
+function renderPresentationMatrix() {
+    const grid = document.getElementById('pres-matrix-grid');
+    if (!grid) return;
+
+    grid.innerHTML = PRESENTATION_MATRIX.map(item => `
+        <div class="pres-challenge-card" style="border-top: 4px solid ${item.cor};">
+            <div>
+                <div style="font-size: 0.74rem; font-weight: 800; color: ${item.cor}; text-transform: uppercase; margin-bottom: 4px;">Desafio ${item.num}</div>
+                <strong style="display: block; font-size: 0.94rem; color: var(--text-main); margin-bottom: 8px;">${item.titulo}</strong>
+                <div style="font-size: 0.79rem; color: var(--text-muted); margin-bottom: 6px; padding-left: 8px; border-left: 2px solid #e74c3c;">
+                    <strong style="color: #c0392b;">Antes:</strong> ${item.antes}
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-main); padding-left: 8px; border-left: 2px solid #16a085;">
+                    <strong style="color: #16a085;">Incorporado (v05):</strong> ${item.depois}
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; padding-top: 6px; border-top: 1px dashed var(--border-glass);">
+                <button class="indicador-col-add-btn" onclick="demoChallengeInApp('${item.demoAction}')" style="padding: 5px 11px; font-size: 0.76rem;">
+                    <i data-lucide="play-circle" style="width: 14px;"></i> ${item.demoLabel}
+                </button>
+            </div>
+        </div>
+    `).join('');
+    lucide.createIcons();
+}
+
+window.openPresentationModal = function(tab) {
+    const modal = document.getElementById('modal-apresentacao');
+    if (!modal) return;
+    renderPresentationMatrix();
+    switchPresentationTab(tab || 'matriz');
+    modal.style.display = 'flex';
+    lucide.createIcons();
+};
+
+window.closePresentationModal = function() {
+    const modal = document.getElementById('modal-apresentacao');
+    if (modal) modal.style.display = 'none';
+};
+
+window.switchPresentationTab = function(tab) {
+    const pMat = document.getElementById('pres-pane-matriz');
+    const pGui = document.getElementById('pres-pane-guia');
+    const bMat = document.getElementById('btn-pres-tab-matriz');
+    const bGui = document.getElementById('btn-pres-tab-guia');
+    if (pMat) pMat.style.display = tab === 'matriz' ? 'block' : 'none';
+    if (pGui) pGui.style.display = tab === 'guia' ? 'block' : 'none';
+    if (bMat) bMat.className = tab === 'matriz' ? 'btn-pls-session btn-pls-session-primary' : 'btn-pls-session';
+    if (bGui) bGui.className = tab === 'guia' ? 'btn-pls-session btn-pls-session-primary' : 'btn-pls-session';
+    lucide.createIcons();
+};
+
+window.demoChallengeInApp = function(action) {
+    if (action === 'guia') {
+        switchPresentationTab('guia');
+        return;
+    }
+    closePresentationModal();
+    if (action === 'rateio') {
+        document.querySelector('[data-target="screen-desafios"]')?.click();
+        switchSimulatorTab('rateio');
+        setTimeout(() => document.getElementById('sim-pane-rateio')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    } else if (action === 'flutuante') {
+        document.querySelector('[data-target="screen-desafios"]')?.click();
+        switchSimulatorTab('flutuante');
+        setTimeout(() => document.getElementById('sim-pane-flutuante')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    } else if (action === 'pls-step2') {
+        if (GlobalState.plsWorkflow.actions.length === 0) loadPlsModelESMPU(true);
+        else {
+            document.querySelector('[data-target="screen-monte-pls"]')?.click();
+            setPlsStep(2);
+        }
+    } else if (action === 'pls-step4') {
+        if (GlobalState.plsWorkflow.actions.length === 0) loadPlsModelESMPU(true);
+        document.querySelector('[data-target="screen-monte-pls"]')?.click();
+        setPlsStep(4);
+    } else if (action === 'coleta') {
+        document.querySelector('[data-target="screen-coleta"]')?.click();
+    }
+};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePresentationModal();
+});
+
+const modalPresEl = document.getElementById('modal-apresentacao');
+if (modalPresEl) {
+    modalPresEl.addEventListener('click', (e) => {
+        if (e.target === modalPresEl) closePresentationModal();
+    });
+}
+
+// ==========================================
 // MONITORAMENTO & COLETA PADRONIZADA (GRAVIMETRIA E SÉRIE HISTÓRICA)
 // ==========================================
 function initMonitoringModule() {
-    loadSampleMonitoringData(true);
+    if (!loadMonitoringFromStorage()) {
+        loadSampleMonitoringData(true);
+    } else {
+        renderMonitoringModule();
+    }
 }
 
 window.loadSampleMonitoringData = function(silent) {
@@ -2949,6 +3628,7 @@ window.loadSampleMonitoringData = function(silent) {
         { id: 'm5', periodo: '2026-09', unidade: 'ESMPU (Unidade Piloto)', pop: 455, area: 12500, energiaKwh: 38600, energiaSolar: 4100, aguaM3: 312, aguaReuso: 20, resReciclavel: 390, resCompostagem: 95, resAterro: 315, areaResp: 'Contratos e Serviços Gerais' },
         { id: 'm6', periodo: '2026-10', unidade: 'ESMPU (Unidade Piloto)', pop: 450, area: 12500, energiaKwh: 38200, energiaSolar: 4300, aguaM3: 308, aguaReuso: 25, resReciclavel: 430, resCompostagem: 115, resAterro: 285, areaResp: 'Comissão de Sustentabilidade' }
     ];
+    saveMonitoringToStorage();
     renderMonitoringModule();
     if (!silent) alert("Série histórica demonstrativa da ESMPU (Linha de Base 2023–2025 + Monitoramento 2026) carregada!");
 };
@@ -2971,11 +3651,13 @@ window.addMonitoringRecord = function() {
         id: 'm_' + Date.now(),
         periodo, unidade, pop, area, energiaKwh, energiaSolar, aguaM3, aguaReuso, resReciclavel, resCompostagem, resAterro, areaResp
     });
+    saveMonitoringToStorage();
     renderMonitoringModule();
 };
 
 window.removeMonitoringRecord = function(id) {
     monitoringRecords = monitoringRecords.filter(r => r.id !== id);
+    saveMonitoringToStorage();
     renderMonitoringModule();
 };
 
