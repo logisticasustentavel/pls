@@ -812,13 +812,14 @@ tbody tr:hover {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn 0.25s ease;
 }
 
 .modal-content {
@@ -826,7 +827,30 @@ tbody tr:hover {
     max-width: 500px;
     padding: 30px;
     position: relative;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    background: #fbfaf7 !important;
+    color: #1f2d3d;
+    border: 1px solid #d9d4c7 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="claro"] .modal-content {
+    background: #ffffff !important;
+    color: #0f172a;
+    border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="escuro"] .modal-content {
+    background: #132032 !important;
+    color: #f8fafc;
+    border: 1px solid #334155 !important;
+}
+
+[data-theme="contraste"] .modal-content {
+    background: #000000 !important;
+    color: #ffffff;
+    border: 2px solid #ffff00 !important;
 }
 
 .modal-header {
@@ -1427,15 +1451,16 @@ tbody tr:hover {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .pls-step-item {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     cursor: pointer;
-    opacity: 0.5;
+    opacity: 0.55;
     transition: all 0.3s ease;
 }
 
@@ -1445,12 +1470,13 @@ tbody tr:hover {
 }
 
 .pls-step-item.completed {
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
 .pls-step-item .step-num {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: var(--border-glass);
     color: var(--text-main);
@@ -1458,7 +1484,7 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     border: 2px solid transparent;
     transition: all 0.3s ease;
 }
@@ -1476,8 +1502,9 @@ tbody tr:hover {
 }
 
 .pls-step-item .step-text {
-    font-size: 0.95rem;
+    font-size: 0.86rem;
     color: var(--text-main);
+    white-space: nowrap;
 }
 
 .pls-step-line {
@@ -1703,37 +1730,55 @@ tbody tr:hover {
    V05: MODO APRESENTAÇÃO, AUDITORIA & GOVERNANÇA
    ========================================== */
 .btn-presentation-launch {
-    background: linear-gradient(135deg, var(--accent), #16a085);
-    color: #fff !important;
+    background: linear-gradient(135deg, #1b3650, #16a085) !important;
+    color: #ffffff !important;
     font-weight: 700 !important;
-    box-shadow: 0 4px 12px rgba(22, 160, 133, 0.25);
+    box-shadow: 0 4px 12px rgba(22, 160, 133, 0.28);
     border: none !important;
 }
 
-.btn-presentation-launch:hover {
-    filter: brightness(1.08);
+.btn-presentation-launch:hover,
+.btn-presentation-launch:focus {
+    background: linear-gradient(135deg, #102438, #117a65) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(17, 122, 101, 0.38);
     transform: translateY(-1px);
 }
 
 .modal-presentation-wide {
-    max-width: 980px !important;
+    max-width: 1020px !important;
     width: 94% !important;
     padding: 24px 28px !important;
     max-height: 90vh;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-presentation-wide .modal-header {
+    flex-shrink: 0;
 }
 
 .pres-flow-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 12px 14px;
-    background: rgba(22, 160, 133, 0.08);
-    border: 1px solid rgba(22, 160, 133, 0.25);
+    gap: 10px;
+    padding: 13px 16px;
+    background: #e6f5f1;
+    border: 1px solid #a9dfd2;
     border-radius: 12px;
     flex-wrap: wrap;
+}
+
+[data-theme="escuro"] .pres-flow-strip {
+    background: #1a3342;
+    border-color: #2b5a6e;
+}
+
+[data-theme="contraste"] .pres-flow-strip {
+    background: #000000;
+    border: 2px solid #ffff00;
 }
 
 .pres-flow-step {
@@ -1741,32 +1786,97 @@ tbody tr:hover {
     min-width: 155px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     font-size: 0.78rem;
-    color: var(--text-muted);
+    color: #3b5266;
 }
 
 .pres-flow-step strong {
-    font-size: 0.84rem;
-    color: var(--text-main);
+    font-size: 0.85rem;
+    color: #12263a;
+}
+
+[data-theme="escuro"] .pres-flow-step,
+[data-theme="contraste"] .pres-flow-step {
+    color: #cbd5e1;
+}
+
+[data-theme="escuro"] .pres-flow-step strong,
+[data-theme="contraste"] .pres-flow-step strong {
+    color: #ffffff;
 }
 
 .pres-flow-arrow {
     width: 18px;
     height: 18px;
-    color: var(--accent);
+    color: #16a085;
     flex-shrink: 0;
 }
 
 .pres-challenge-card {
-    background: var(--bg-glass);
-    border: 1px solid var(--border-glass);
+    background: #ffffff;
+    border: 1px solid #dce3ea;
     border-radius: 12px;
-    padding: 14px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="escuro"] .pres-challenge-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+[data-theme="contraste"] .pres-challenge-card {
+    background: #000000;
+    border: 2px solid #ffff00;
+}
+
+.modal-presentation-wide .pres-guide-card {
+    background: #ffffff;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.modal-presentation-wide .pres-guide-card h4 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+}
+
+.modal-presentation-wide .pres-guide-card ol,
+.modal-presentation-wide .pres-guide-card ul {
+    display: block;
+    padding-left: 20px;
+    margin: 0;
+}
+
+.modal-presentation-wide .pres-guide-card li {
+    display: list-item;
+    font-size: 0.84rem;
+    color: var(--text-main);
+    line-height: 1.55;
+    margin-bottom: 8px;
+    overflow-wrap: break-word;
+}
+
+.modal-presentation-wide .pres-guide-card li:last-child {
+    margin-bottom: 0;
+}
+
+[data-theme="escuro"] .modal-presentation-wide .pres-guide-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+[data-theme="contraste"] .modal-presentation-wide .pres-guide-card {
+    background: #000000;
+    border: 2px solid #ffff00;
 }
 
 .readiness-audit-card {

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel de BI - Iniciativas</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=11">
 
     <!-- Google Fonts -->
     <link
@@ -186,7 +186,7 @@
                             </div>
                         </div>
                         <div class="chart-container glass-panel">
-                            <h3>Ranking Órgãos/Unidades</h3>
+                            <h3>Ranking Quantitativo</h3>
                             <div class="canvas-wrapper-xl">
                                 <canvas id="chart-full-unidades"></canvas>
                             </div>
@@ -736,7 +736,7 @@
                             <div class="pls-step-line" id="pls-step-line-3"></div>
                             <div class="pls-step-item" id="pls-step-indicator-4" onclick="setPlsStep(4)">
                                 <span class="step-num">4</span>
-                                <span class="step-text">Validação & Corresponsabilidade</span>
+                                <span class="step-text">Validação & Governança</span>
                             </div>
                         </div>
                     </div>
@@ -1171,22 +1171,20 @@
                 <button class="close-modal" onclick="closePresentationModal()" title="Fechar"><i data-lucide="x"></i></button>
             </div>
 
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px;">
-                <button class="btn-pls-session btn-pls-session-primary" id="btn-pres-tab-matriz" onclick="switchPresentationTab('matriz')">
-                    <i data-lucide="git-merge" style="width: 15px;"></i> 1. Os 6 Desafios → Solução Incorporada
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; flex-shrink: 0;">
+                <button class="btn-pls-session btn-pls-session-primary" id="btn-pres-tab-matriz" onclick="switchPresentationTab('matriz')" style="font-size: 0.82rem; padding: 7px 13px;">
+                    <i data-lucide="git-merge" style="width: 15px;"></i> 1. Os 6 Desafios → Solução
                 </button>
-                <button class="btn-pls-session" id="btn-pres-tab-guia" onclick="switchPresentationTab('guia')">
-                    <i data-lucide="book-open" style="width: 15px;"></i> 2. Guia Rápido de Uso & Transferência Tecnológica
+                <button class="btn-pls-session" id="btn-pres-tab-guia" onclick="switchPresentationTab('guia')" style="font-size: 0.82rem; padding: 7px 13px;">
+                    <i data-lucide="book-open" style="width: 15px;"></i> 2. Guia Rápido & Transferência
                 </button>
-                <div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button class="btn-pls-session" onclick="closePresentationModal(); loadPlsModelESMPU(true); setPlsStep(4);" title="Carrega o PLS Modelo ESMPU completo e abre diretamente a Etapa 4 (Auditoria e Governança)">
-                        <i data-lucide="sparkles" style="width: 15px;"></i> Demo Rápida: PLS Modelo Validado
-                    </button>
-                </div>
+                <button class="btn-pls-session" style="margin-left: auto; font-size: 0.82rem; padding: 7px 13px;" onclick="closePresentationModal(); loadPlsModelESMPU(true); setPlsStep(4);" title="Carrega o PLS Modelo ESMPU completo e abre diretamente a Etapa 4 (Auditoria e Governança)">
+                    <i data-lucide="sparkles" style="width: 15px;"></i> Demo: PLS Modelo Validado
+                </button>
             </div>
 
             <!-- Aba 1: Matriz Rastreável dos 6 Desafios -->
-            <div id="pres-pane-matriz" style="max-height: 66vh; overflow-y: auto; padding-right: 4px;">
+            <div id="pres-pane-matriz" style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px;">
                 <div class="pres-flow-strip">
                     <div class="pres-flow-step"><strong>1. Diagnóstico & Base</strong><span>257 iniciativas • 14 instituições • 50 indicadores</span></div>
                     <i data-lucide="chevron-right" class="pres-flow-arrow"></i>
@@ -1203,30 +1201,31 @@
             </div>
 
             <!-- Aba 2: Guia Rápido & Transferência Tecnológica -->
-            <div id="pres-pane-guia" style="display: none; max-height: 66vh; overflow-y: auto; padding-right: 4px;">
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 16px;">
-                    <div class="pls-summary-box-item">
-                        <h4 style="color: var(--accent); margin-bottom: 8px;"><i data-lucide="compass" style="width: 15px; vertical-align: middle;"></i> Como Elaborar um PLS em 4 Passos</h4>
-                        <ol style="padding-left: 18px; margin: 0; font-size: 0.84rem; color: var(--text-main); line-height: 1.55;">
+            <div id="pres-pane-guia" style="display: none; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 16px;">
+                    <div class="pres-guide-card">
+                        <h4 style="color: var(--accent);"><i data-lucide="compass" style="width: 15px; vertical-align: middle; margin-right: 4px;"></i> Como Elaborar um PLS em 4 Passos</h4>
+                        <ol>
                             <li><strong>Benchmarking:</strong> Filtre <em>ESMPU</em>, <em>MPU</em> ou <em>Outros Órgãos</em> na Capa e nos Insights para consultar as 257 boas práticas.</li>
                             <li><strong>Bases & Rateio:</strong> Em <em>Desafios & Soluções</em>, use os simuladores de Público Flutuante e Prédio Compartilhado antes de fixar metas.</li>
-                            <li><strong>Monte seu PLS:</strong> Escolha os Eixos (Etapa 1), adicione Ações com Taxonomia + Metadados de Governança (Etapa 2), vincule Indicadores (Etapa 3) e audite Prontidão + Pontos Focais (Etapa 4).</li>
+                            <li><strong>Monte seu PLS:</strong> Escolha os Eixos (Etapa 1), adicione Ações com Taxonomia e Metadados de Governança (Etapa 2), vincule Indicadores (Etapa 3) e audite Prontidão e Pontos Focais (Etapa 4).</li>
                             <li><strong>Exportação & Rotina:</strong> Exporte o PLS em PDF/XLSX (incluindo fichas por área) e acompanhe a série mensal em <em>Monitoramento</em>.</li>
                         </ol>
                     </div>
-                    <div class="pls-summary-box-item">
-                        <h4 style="color: #16a085; margin-bottom: 8px;"><i data-lucide="cpu" style="width: 15px; vertical-align: middle;"></i> Transferência Tecnológica (Desafio 1.6)</h4>
-                        <ul style="list-style: disc; padding-left: 18px; margin: 0; font-size: 0.84rem; color: var(--text-main); line-height: 1.55;">
-                            <li><strong>Arquitetura 100% Aberta (Zero Licença):</strong> HTML5, CSS3 e JavaScript puro executados no navegador, sem custo de Power BI ou servidores proprietários.</li>
-                            <li><strong>Salvamento Automático Local:</strong> Rascunho do PLS, Pontos Focais, Checklist de Maturidade e Monitoramento são salvos automaticamente no navegador (<code>localStorage</code>) + exportação em JSON.</li>
-                            <li><strong>Operação Online e Offline:</strong> Publicável via GitHub Pages (<code>logisticasustentavel.github.io/pls/</code>) ou executável localmente em qualquer estação Windows com <code>iniciar_painel.bat</code>.</li>
+                    <div class="pres-guide-card">
+                        <h4 style="color: #16a085;"><i data-lucide="cpu" style="width: 15px; vertical-align: middle; margin-right: 4px;"></i> Transferência Tecnológica (Desafio 1.6)</h4>
+                        <ul>
+                            <li><strong>Arquitetura 100% Aberta (Zero Licença):</strong> Aplicação web executada diretamente no navegador, sem custo de licenças de BI ou servidores proprietários.</li>
+                            <li><strong>Salvamento Automático Local:</strong> Rascunho do PLS, Pontos Focais, Checklist de Maturidade e Monitoramento são salvos automaticamente no próprio navegador, além da exportação em arquivo JSON.</li>
+                            <li><strong>Operação Online e Offline:</strong> Acessível na web em <strong>logisticasustentavel.github.io/pls/</strong> ou executável localmente em qualquer computador Windows pelo lançador <strong>iniciar_painel.bat</strong>.</li>
                         </ul>
                     </div>
                 </div>
 
-                <div class="pls-summary-box-item">
-                    <h4 style="color: var(--text-main); margin-bottom: 8px;"><i data-lucide="layers" style="width: 15px; vertical-align: middle;"></i> Equivalência Estrutural no MPU (Desafio 1.3 – Padronização)</h4>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                <div class="pres-guide-card">
+                    <h4 style="color: var(--text-main);"><i data-lucide="layers" style="width: 15px; vertical-align: middle; margin-right: 4px;"></i> Equivalência Estrutural no MPU (Desafio 1.3 – Padronização)</h4>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
                         <thead>
                             <tr>
                                 <th style="text-align: left; padding: 8px; border-bottom: 1px solid var(--border-glass);">Instituição</th>
@@ -1256,6 +1255,7 @@
                             </tr>
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1278,7 +1278,7 @@
             }
         });
     </script>
-    <script src="app.js?v=8"></script>
+    <script src="app.js?v=10"></script>
 </body>
 
 </html>

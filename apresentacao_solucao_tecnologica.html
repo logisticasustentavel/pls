@@ -238,10 +238,11 @@
         /* Slide Body Layouts */
         .slide-body {
             flex: 1;
+            min-height: 0;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            overflow: hidden;
+            gap: 12px;
+            overflow-y: auto;
         }
 
         .two-col {
@@ -338,7 +339,7 @@
         .screenshot-frame img {
             width: 100%;
             height: auto;
-            max-height: 365px;
+            max-height: 315px;
             object-fit: contain;
             border-radius: 8px;
             border: 1px solid #eef2f6;
@@ -650,7 +651,7 @@
                         <tr>
                             <td><strong>1.3 Padronização de Nomenclaturas</strong></td>
                             <td>Estruturas próprias na ESMPU, MPF e MPT dificultando comparação e reuso.</td>
-                            <td><strong>Camada Dupla</strong> (17 Ações Consolidadas + Forma de Trabalho local), tabela de equivalência institucional e medidor de cobertura (`X/17`).</td>
+                            <td><strong>Camada Dupla</strong> (17 Ações Consolidadas + Forma de Trabalho local), tabela de equivalência institucional e medidor de cobertura (X/17).</td>
                             <td><span class="pill pill-ok">Monte seu PLS (Et. 2)</span></td>
                         </tr>
                         <tr>
@@ -792,7 +793,7 @@
                         </div>
                         <div class="card" style="border-left: 4px solid var(--emerald);">
                             <h3>Templates Prontos & Persistência Automática</h3>
-                            <p>Carregamento em 1 clique do <strong>PLS ESMPU (Base – 10 ações)</strong> ou do <strong>PLS Modelo ESMPU (Completo – 17 categorias e 42 vínculos)</strong>, com salvamento automático no navegador (<code>localStorage</code>) e backup JSON.</p>
+                            <p>Carregamento em 1 clique do <strong>PLS ESMPU (Base – 10 ações)</strong> ou do <strong>PLS Modelo ESMPU (Completo – 17 categorias e 42 vínculos)</strong>, com salvamento automático no próprio navegador e backup em arquivo JSON.</p>
                         </div>
                     </div>
                     <div class="screenshot-frame">
@@ -827,7 +828,7 @@
                             <ul>
                                 <li><span class="pill pill-ok">1.1</span> Verifica se 100% das ações possuem <strong>Linha de Base (2023–2025)</strong> definida.</li>
                                 <li><span class="pill pill-ok">1.2</span> Audita <strong>Metas, Bases de Cálculo</strong> e alerta se Resíduos estiver sem <strong>indicador gravimétrico (kg)</strong>.</li>
-                                <li><span class="pill pill-ok">1.3</span> Mede a <strong>Cobertura Taxonômica (`X/17` categorias)</strong> em tempo real.</li>
+                                <li><span class="pill pill-ok">1.3</span> Mede a <strong>Cobertura Taxonômica (X/17 categorias)</strong> em tempo real.</li>
                                 <li><span class="pill pill-ok">1.4</span> Confere atribuição e distribuição entre <strong>Áreas Executoras</strong>.</li>
                                 <li><span class="pill pill-ok">1.5</span> Valida <strong>Periodicidade + Indicadores</strong> vinculados em cada ação.</li>
                                 <li><span class="pill pill-ok">1.6</span> Confirma prontidão para exportação aberta (PDF, XLSX, JSON).</li>
@@ -844,7 +845,7 @@
                                 <li><strong>Consolidação Automática por Setor:</strong> agrupa ações, indicadores e periodicidades por área (<em>Engenharia, Compras, Contratos, Comunicação, TI, Gestão de Pessoas, Comissão</em>).</li>
                                 <li><strong>Rede de Pontos Focais:</strong> campo editável para registrar o Agente de Sustentabilidade de cada área (inspirado no modelo do MPF).</li>
                                 <li><strong>Ficha Setorial em PDF (1 clique):</strong> gera um documento individual para entregar a cada secretaria dizendo exatamente <em>o que executar, qual indicador informar e em qual periodicidade</em>.</li>
-                                <li><strong>Exportação Integrada:</strong> incluída automaticamente no <strong>PDF Completo do PLS</strong> e como <strong>2ª aba (`Governança por Área`) no Excel</strong>.</li>
+                                <li><strong>Exportação Integrada:</strong> incluída automaticamente no <strong>PDF Completo do PLS</strong> e como <strong>2ª aba ("Governança por Área") no Excel</strong>.</li>
                             </ul>
                         </div>
                         <p style="font-size: 0.78rem; color: var(--purple); font-weight: 700; margin-top: 10px;">✓ Transforma "engajar áreas" em instrumento formal de gestão.</p>
@@ -874,7 +875,7 @@
                         <div class="card" style="border-left: 4px solid var(--emerald);">
                             <h3>Rotina de Monitoramento & Gravimetria (Desafio 1.5)</h3>
                             <ul>
-                                <li>Integração direta com o portal de coleta primária <code>sustentabilidade.site</code>.</li>
+                                <li>Integração direta com o portal de coleta primária <strong>sustentabilidade.site</strong>.</li>
                                 <li>Registro mensal/anual com População de Referência, Área (m²), Energia, Água e pesagem separada de <strong>Cooperativas (kg)</strong>, <strong>Compostagem (kg)</strong> e <strong>Aterro (kg)</strong>.</li>
                                 <li>Cálculo automático de índices <em>per capita</em>, por m² e da <strong>Taxa de Desvio de Aterro (%)</strong>, com salvamento local e exportação em Excel.</li>
                             </ul>
@@ -882,8 +883,8 @@
                         <div class="card" style="border-left: 4px solid var(--navy);">
                             <h3>Orientação de Uso & Transferência Aberta (Desafio 1.6)</h3>
                             <ul>
-                                <li><strong>Modo Apresentação + Guia Rápido embutidos</strong> na interface (botão permanente na barra lateral + deep-links <code>?view=apresentacao</code>).</li>
-                                <li><strong>Autonomia Operacional:</strong> funciona via GitHub Pages ou localmente em qualquer PC Windows via <code>iniciar_painel.bat</code>, acompanhado de Manual Ilustrado e Documentação Técnica v05.</li>
+                                <li><strong>Modo Apresentação + Guia Rápido embutidos</strong> na interface (botão permanente na barra lateral e atalhos diretos por link).</li>
+                                <li><strong>Autonomia Operacional:</strong> funciona via GitHub Pages ou localmente em qualquer PC Windows via <strong>iniciar_painel.bat</strong>, acompanhado de Manual Ilustrado e Documentação Técnica v05.</li>
                             </ul>
                         </div>
                     </div>

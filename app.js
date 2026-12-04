@@ -925,10 +925,18 @@ function updateInsightsHighlights(data) {
 // ==========================================
 function updateMapColors() {
     if (mapChart) {
-        const option = mapChart.getOption();
-        option.visualMap.inRange.color = ['transparent', getCssVar('--accent')];
-        option.series[0].itemStyle.borderColor = getCssVar('--bg-main');
-        mapChart.setOption(option);
+        const isDark = document.documentElement.getAttribute('data-theme') === 'escuro' || document.documentElement.getAttribute('data-theme') === 'contraste';
+        mapChart.setOption({
+            visualMap: {
+                textStyle: { color: getCssVar('--text-main') }
+            },
+            series: [{
+                itemStyle: {
+                    borderColor: isDark ? '#0f172a' : '#ffffff',
+                    areaColor: isDark ? '#1e293b' : '#ebe7df'
+                }
+            }]
+        });
     }
 }
 
@@ -974,7 +982,7 @@ function renderWordCloud(data) {
 function renderMap(countEstados) {
     if (!geoJsonData) return;
     const mapData = countEstados.map(([uf, val]) => ({ name: mapStateNames[uf] || uf, value: val, ufOriginal: uf }));
-    const maxVal = Math.max(...mapData.map(d => d.value), 1);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'escuro' || document.documentElement.getAttribute('data-theme') === 'contraste';
 
     if (!mapChart) {
         mapChart = echarts.init(document.getElementById('map-brasil'));
@@ -989,9 +997,61 @@ function renderMap(countEstados) {
     }
 
     mapChart.setOption({
-        tooltip: { trigger: 'item', formatter: '{b}<br/>Iniciativas: {c}' },
-        visualMap: { show: false, min: 0, max: maxVal, inRange: { color: ['transparent', getCssVar('--accent')] } },
-        series: [{ type: 'map', map: 'BR', roam: true, zoom: 1.1, itemStyle: { borderColor: getCssVar('--bg-main'), areaColor: 'rgba(128,128,128,0.1)' }, emphasis: { itemStyle: { areaColor: getCssVar('--accent-hover') }, label: { show: true, color: '#fff' } }, data: mapData }]
+        tooltip: {
+            trigger: 'item',
+            formatter: (params) => {
+                if (params.value !== undefined && !isNaN(params.value) && params.value > 0) {
+                    return `<strong>${params.name}</strong><br/>Iniciativas mapeadas: <strong>${params.value}</strong>`;
+                }
+                return `<strong>${params.name}</strong><br/><span style="opacity:0.75;">Sem iniciativas mapeadas</span>`;
+            }
+        },
+        visualMap: {
+            type: 'piecewise',
+            show: true,
+            orient: 'vertical',
+            left: 8,
+            bottom: 8,
+            itemWidth: 14,
+            itemHeight: 12,
+            itemGap: 6,
+            textStyle: { color: getCssVar('--text-main'), fontSize: 11, fontWeight: 600 },
+            pieces: [
+                { min: 51, label: '51+ iniciativas', color: '#e67e22' },
+                { min: 21, max: 50, label: '21 a 50 iniciativas', color: '#0d9488' },
+                { min: 11, max: 20, label: '11 a 20 iniciativas', color: '#10b981' },
+                { min: 1, max: 10, label: '1 a 10 iniciativas', color: '#38bdf8' }
+            ]
+        },
+        series: [{
+            type: 'map',
+            map: 'BR',
+            roam: true,
+            zoom: 1.15,
+            itemStyle: {
+                borderColor: isDark ? '#0f172a' : '#ffffff',
+                borderWidth: 1.2,
+                areaColor: isDark ? '#1e293b' : '#ebe7df'
+            },
+            label: {
+                show: true,
+                fontSize: 10,
+                fontWeight: 'bold',
+                color: '#ffffff',
+                textBorderColor: 'rgba(15, 23, 42, 0.65)',
+                textBorderWidth: 2,
+                formatter: (p) => (p.data && p.value > 0) ? `${p.data.ufOriginal}` : ''
+            },
+            emphasis: {
+                itemStyle: {
+                    areaColor: '#f59e0b',
+                    borderColor: '#ffffff',
+                    borderWidth: 1.8
+                },
+                label: { show: true, color: '#ffffff', fontWeight: 'bold' }
+            },
+            data: mapData
+        }]
     }, true);
 }
 
